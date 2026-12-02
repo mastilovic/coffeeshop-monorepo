@@ -1422,8 +1422,22 @@ func TestSubscriptionCatalog_ReturnsSeededTiersAndFeatures(t *testing.T) {
 	}
 
 	features, ok := catalog["features"].([]interface{})
-	if !ok || len(features) != 11 {
-		t.Fatalf("expected 11 features, got %v", catalog["features"])
+	if !ok || len(features) != 12 {
+		t.Fatalf("expected 12 features, got %v", catalog["features"])
+	}
+	stampLoyaltyFound := false
+	for _, feature := range features {
+		entry, ok := feature.(map[string]interface{})
+		if !ok {
+			continue
+		}
+		if entry["featureKey"] == "stamp_loyalty" {
+			stampLoyaltyFound = true
+			break
+		}
+	}
+	if !stampLoyaltyFound {
+		t.Error("expected stamp_loyalty in catalog features")
 	}
 }
 
