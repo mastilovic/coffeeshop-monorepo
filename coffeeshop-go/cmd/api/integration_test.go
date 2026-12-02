@@ -20,6 +20,7 @@ type testHarness struct {
 	router    http.Handler
 	db        *gorm.DB
 	jwtIssuer *testutil.TestJWTIssuer
+	cfg       config.Config
 }
 
 func setupTestHarness(t *testing.T) *testHarness {
@@ -38,7 +39,7 @@ func setupTestHarness(t *testing.T) *testHarness {
 	}
 
 	r := setupRouter(db, cfg)
-	return &testHarness{router: r, db: db, jwtIssuer: jwtIssuer}
+	return &testHarness{router: r, db: db, jwtIssuer: jwtIssuer, cfg: cfg}
 }
 
 func (h *testHarness) createUser(t *testing.T, name, email, userType string) string {
@@ -1421,8 +1422,22 @@ func TestSubscriptionCatalog_ReturnsSeededTiersAndFeatures(t *testing.T) {
 	}
 
 	features, ok := catalog["features"].([]interface{})
-	if !ok || len(features) != 11 {
-		t.Fatalf("expected 11 features, got %v", catalog["features"])
+	if !ok || len(features) != 12 {
+		t.Fatalf("expected 12 features, got %v", catalog["features"])
+	}
+	stampLoyaltyFound := false
+	for _, feature := range features {
+		entry, ok := feature.(map[string]interface{})
+		if !ok {
+			continue
+		}
+		if entry["featureKey"] == "stamp_loyalty" {
+			stampLoyaltyFound = true
+			break
+		}
+	}
+	if !stampLoyaltyFound {
+		t.Error("expected stamp_loyalty in catalog features")
 	}
 }
 
@@ -1817,6 +1832,7 @@ func (h *testHarness) seedSubscriptionCatalog(t *testing.T) {
 		{FeatureKey: "employee_assign", DisplayName: "Employees", MonthlyPriceCents: 600, LimitType: strPtr("per_shop"), LimitValue: intPtr(3), SortOrder: 30, IsActive: true, IsSelectableCustom: true},
 		{FeatureKey: "community_post", DisplayName: "Community posts", MonthlyPriceCents: 500, SortOrder: 40, IsActive: true, IsSelectableCustom: true},
 		{FeatureKey: "loyalty_basic", DisplayName: "Loyalty (Basic)", MonthlyPriceCents: 1200, SortOrder: 50, IsActive: true, IsSelectableCustom: true},
+		{FeatureKey: "stamp_loyalty", DisplayName: "Stamp loyalty card", MonthlyPriceCents: 1500, SortOrder: 55, IsActive: true, IsSelectableCustom: true},
 		{FeatureKey: "loyalty_premium", DisplayName: "Loyalty (Premium/VIP)", MonthlyPriceCents: 2000, SortOrder: 60, IsActive: true, IsSelectableCustom: true},
 		{FeatureKey: "review_moderate", DisplayName: "Review moderation", MonthlyPriceCents: 400, SortOrder: 70, IsActive: true, IsSelectableCustom: true},
 		{FeatureKey: "dashboard_notifications", DisplayName: "Dashboard notifications", MonthlyPriceCents: 300, SortOrder: 80, IsActive: true, IsSelectableCustom: true},
@@ -1834,6 +1850,7 @@ func (h *testHarness) seedSubscriptionCatalog(t *testing.T) {
 		{Tier: model.PlanTierStarter, FeatureKey: "employee_assign", Included: false},
 		{Tier: model.PlanTierStarter, FeatureKey: "community_post", Included: false},
 		{Tier: model.PlanTierStarter, FeatureKey: "loyalty_basic", Included: false},
+		{Tier: model.PlanTierStarter, FeatureKey: "stamp_loyalty", Included: false},
 		{Tier: model.PlanTierStarter, FeatureKey: "loyalty_premium", Included: false},
 		{Tier: model.PlanTierStarter, FeatureKey: "review_moderate", Included: false},
 		{Tier: model.PlanTierStarter, FeatureKey: "dashboard_notifications", Included: false},
@@ -1845,6 +1862,7 @@ func (h *testHarness) seedSubscriptionCatalog(t *testing.T) {
 		{Tier: model.PlanTierGrowth, FeatureKey: "employee_assign", Included: true},
 		{Tier: model.PlanTierGrowth, FeatureKey: "community_post", Included: true},
 		{Tier: model.PlanTierGrowth, FeatureKey: "loyalty_basic", Included: true},
+		{Tier: model.PlanTierGrowth, FeatureKey: "stamp_loyalty", Included: true},
 		{Tier: model.PlanTierGrowth, FeatureKey: "loyalty_premium", Included: false},
 		{Tier: model.PlanTierGrowth, FeatureKey: "review_moderate", Included: true},
 		{Tier: model.PlanTierGrowth, FeatureKey: "dashboard_notifications", Included: true},
@@ -1856,6 +1874,7 @@ func (h *testHarness) seedSubscriptionCatalog(t *testing.T) {
 		{Tier: model.PlanTierPro, FeatureKey: "employee_assign", Included: true},
 		{Tier: model.PlanTierPro, FeatureKey: "community_post", Included: true},
 		{Tier: model.PlanTierPro, FeatureKey: "loyalty_basic", Included: true},
+		{Tier: model.PlanTierPro, FeatureKey: "stamp_loyalty", Included: true},
 		{Tier: model.PlanTierPro, FeatureKey: "loyalty_premium", Included: true},
 		{Tier: model.PlanTierPro, FeatureKey: "review_moderate", Included: true},
 		{Tier: model.PlanTierPro, FeatureKey: "dashboard_notifications", Included: true},

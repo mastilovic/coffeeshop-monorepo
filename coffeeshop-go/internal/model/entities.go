@@ -178,3 +178,72 @@ type ReservationRequest struct {
 }
 
 func (ReservationRequest) TableName() string { return "reservation_request" }
+
+type StampCardStatus string
+
+const (
+	StampCardStatusOpen     StampCardStatus = "OPEN"
+	StampCardStatusRedeemed StampCardStatus = "REDEEMED"
+)
+
+type StampEventType string
+
+const (
+	StampEventTypeStamp  StampEventType = "STAMP"
+	StampEventTypeRedeem StampEventType = "REDEEM"
+)
+
+type StampProgram struct {
+	ID             string    `gorm:"column:id;primaryKey" json:"id"`
+	ShopID         string    `gorm:"column:shop_id;uniqueIndex;not null" json:"shopId"`
+	StampsRequired int       `gorm:"column:stamps_required;not null" json:"stampsRequired"`
+	Active         bool      `gorm:"column:active;not null;default:true" json:"active"`
+	CreatedAt      time.Time `gorm:"column:created_at;autoCreateTime" json:"createdAt"`
+	UpdatedAt      time.Time `gorm:"column:updated_at;autoUpdateTime" json:"updatedAt"`
+}
+
+func (StampProgram) TableName() string { return "stamp_program" }
+
+type StampHolder struct {
+	ID                   string    `gorm:"column:id;primaryKey" json:"id"`
+	AuthenticationToken  string    `gorm:"column:authentication_token;uniqueIndex;not null" json:"-"`
+	UserID               *string   `gorm:"column:user_id" json:"userId,omitempty"`
+	CreatedAt            time.Time `gorm:"column:created_at;autoCreateTime" json:"createdAt"`
+}
+
+func (StampHolder) TableName() string { return "stamp_holder" }
+
+type StampCard struct {
+	ID             string          `gorm:"column:id;primaryKey" json:"id"`
+	ShopID         string          `gorm:"column:shop_id;not null;index" json:"shopId"`
+	StampHolderID  string          `gorm:"column:stamp_holder_id;not null" json:"stampHolderId"`
+	Serial         string          `gorm:"column:serial;uniqueIndex;not null" json:"serial"`
+	StampsCount    int             `gorm:"column:stamps_count;not null;default:0" json:"stampsCount"`
+	StampsRequired int             `gorm:"column:stamps_required;not null" json:"stampsRequired"`
+	Status         StampCardStatus `gorm:"column:status;not null" json:"status"`
+	CreatedAt      time.Time       `gorm:"column:created_at;autoCreateTime" json:"createdAt"`
+	UpdatedAt      time.Time       `gorm:"column:updated_at;autoUpdateTime" json:"updatedAt"`
+}
+
+func (StampCard) TableName() string { return "stamp_card" }
+
+type StampEvent struct {
+	ID          string         `gorm:"column:id;primaryKey" json:"id"`
+	StampCardID string         `gorm:"column:stamp_card_id;not null" json:"stampCardId"`
+	ShopID      string         `gorm:"column:shop_id;not null;index" json:"shopId"`
+	EventType   StampEventType `gorm:"column:event_type;not null" json:"eventType"`
+	ActorUserID *string        `gorm:"column:actor_user_id" json:"actorUserId,omitempty"`
+	CreatedAt   time.Time      `gorm:"column:created_at;autoCreateTime" json:"createdAt"`
+}
+
+func (StampEvent) TableName() string { return "stamp_event" }
+
+type StampPassDevice struct {
+	ID              string    `gorm:"column:id;primaryKey" json:"id"`
+	DeviceLibraryID string    `gorm:"column:device_library_id;not null;index" json:"deviceLibraryId"`
+	PushToken       string    `gorm:"column:push_token;not null" json:"-"`
+	Serial          string    `gorm:"column:serial;not null;index" json:"serial"`
+	CreatedAt       time.Time `gorm:"column:created_at;autoCreateTime" json:"createdAt"`
+}
+
+func (StampPassDevice) TableName() string { return "stamp_pass_device" }

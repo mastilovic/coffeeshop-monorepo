@@ -19,6 +19,7 @@ import (
 	"github.com/mastilovic/coffeeshop-go/internal/middleware"
 	"github.com/mastilovic/coffeeshop-go/internal/repository"
 	"github.com/mastilovic/coffeeshop-go/internal/subscription"
+	"github.com/mastilovic/coffeeshop-go/internal/wallet"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -293,6 +294,24 @@ func setupRouter(db *gorm.DB, cfgs ...config.Config) *chi.Mux {
 		dashboardHandler := handler.NewDashboardHandler(db, currentUserSvc, shopAuthorizer, entitlementSvc)
 		v2.Get("/dashboard/activity", dashboardHandler.GetActivity)
 		v2.Get("/dashboard/analytics", dashboardHandler.GetAnalytics)
+
+		passUpdater := wallet.NewAsyncUpdater(nil)
+		stampHandler := handler.NewStampHandler(db, currentUserSvc, shopAuthorizer, entitlementSvc, resolvedCfg.Wallet(), passUpdater)
+		v2.Get("/shop/{shopId}/stamp-program", stampHandler.GetProgram)
+		v2.Put("/shop/{shopId}/stamp-program", stampHandler.UpsertProgram)
+		v2.Post("/shop/{shopId}/stamp/resolve", stampHandler.Resolve)
+		v2.Post("/shop/{shopId}/stamp/stamp", stampHandler.Stamp)
+		v2.Post("/shop/{shopId}/stamp/redeem", stampHandler.Redeem)
+		v2.Get("/shop/{shopId}/stamp/activity", stampHandler.ListActivity)
+		v2.Get("/shop/{shopId}/stamp/cards", stampHandler.ListCards)
+		v2.Get("/public/shops/{shopId}/stamp-program", stampHandler.PublicProgramStatus)
+		v2.Post("/public/shops/{shopId}/stamp/enroll", stampHandler.ReEnrollOrGet)
+		v2.Get("/public/shops/{shopId}/stamp/pass/{serial}", stampHandler.DownloadApplePass)
+		v2.Get("/public/shops/{shopId}/stamp/google-save/{serial}", stampHandler.GoogleSave)
+		v2.Post("/wallet/apple/v1/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}/{serialNumber}", stampHandler.AppleRegisterDevice)
+		v2.Delete("/wallet/apple/v1/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}/{serialNumber}", stampHandler.AppleUnregisterDevice)
+		v2.Get("/wallet/apple/v1/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}", stampHandler.AppleGetUpdatedSerials)
+		v2.Get("/wallet/apple/v1/passes/{passTypeIdentifier}/{serialNumber}", stampHandler.AppleGetLatestPass)
 	})
 
 	return r
