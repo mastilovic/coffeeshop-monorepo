@@ -40,6 +40,11 @@ func SetupTestDB(t *testing.T) *gorm.DB {
 		&model.OwnerSubscriptionFeature{},
 		&model.ShopSubscription{},
 		&model.ShopUsage{},
+		&model.StampProgram{},
+		&model.StampHolder{},
+		&model.StampCard{},
+		&model.StampEvent{},
+		&model.StampPassDevice{},
 	)
 
 	db.Exec("CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, name TEXT, username TEXT, email TEXT, password TEXT, user_type TEXT, keycloak_subject TEXT)")

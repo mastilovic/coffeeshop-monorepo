@@ -19,13 +19,14 @@ const (
 	FeatureEventCreate          Feature = "event_create"
 	FeatureEmployeeAssign       Feature = "employee_assign"
 	FeatureCommunityPost        Feature = "community_post"
-	FeatureLoyaltyBasic         Feature = "loyalty_basic"
-	FeatureLoyaltyPremium       Feature = "loyalty_premium"
-	FeatureReviewModerate       Feature = "review_moderate"
+	FeatureLoyaltyBasic           Feature = "loyalty_basic"
+	FeatureLoyaltyPremium         Feature = "loyalty_premium"
+	FeatureStampLoyalty           Feature = "stamp_loyalty"
+	FeatureReviewModerate         Feature = "review_moderate"
 	FeatureDashboardNotifications Feature = "dashboard_notifications"
-	FeatureAnalytics            Feature = "analytics"
-	FeatureUnlimitedTables      Feature = "unlimited_tables"
-	FeatureUnlimitedMenus       Feature = "unlimited_menus"
+	FeatureAnalytics              Feature = "analytics"
+	FeatureUnlimitedTables        Feature = "unlimited_tables"
+	FeatureUnlimitedMenus         Feature = "unlimited_menus"
 )
 
 var allFeatures = []Feature{
@@ -35,6 +36,7 @@ var allFeatures = []Feature{
 	FeatureCommunityPost,
 	FeatureLoyaltyBasic,
 	FeatureLoyaltyPremium,
+	FeatureStampLoyalty,
 	FeatureReviewModerate,
 	FeatureDashboardNotifications,
 	FeatureAnalytics,
