@@ -48,6 +48,16 @@ func isPublicEndpoint(r *http.Request) bool {
 			"/api/v2/auth/refresh", "/api/v2/auth/logout":
 			return true
 		}
+		if strings.HasPrefix(path, "/api/v2/public/shops/") && strings.HasSuffix(path, "/stamp/enroll") {
+			return true
+		}
+		if strings.HasPrefix(path, "/api/v2/wallet/apple/") {
+			return true
+		}
+	}
+
+	if method == http.MethodDelete && strings.HasPrefix(path, "/api/v2/wallet/apple/") {
+		return true
 	}
 
 	return false
