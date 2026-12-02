@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'coffeeshop-frontend/**'
+      - 'scripts/check_frontend_shell_cache.py'
       - '.github/workflows/frontend-ci.yml'
       - '.github/workflows/ci-cd-staging.yml'
 
@@ -19,6 +20,10 @@ jobs:
         working-directory: coffeeshop-frontend
     steps:
       - uses: actions/checkout@v6
+
+      - name: Check frontend shell cache
+        working-directory: ${{ github.workspace }}
+        run: python3 scripts/check_frontend_shell_cache.py
 
       - uses: actions/setup-node@v4
         with:
