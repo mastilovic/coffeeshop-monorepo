@@ -23,7 +23,7 @@ The production web host revalidates `index.html` on each visit and keeps a long 
 - `/favicon.png` and `/api/` are not given that immutable cache. `/api/` is still proxied and is not the shell.
 - Browsers that already stored the previous shell keep it until they reload once. This deploy does not purge those copies. After that reload, later deploys revalidate the shell.
 
-Spec: `openspec/changes/revalidate-frontend-shell/specs/frontend-shell-cache/spec.md`
+Spec: `openspec/specs/frontend-shell-cache/spec.md`
 
 ## Where It Lives
 
@@ -37,4 +37,5 @@ Spec: `openspec/changes/revalidate-frontend-shell/specs/frontend-shell-cache/spe
 
 ## OpenSpec
 
-- Change: `openspec/changes/revalidate-frontend-shell/`
+- Change (archived): `openspec/changes/archive/2026-12-02-revalidate-frontend-shell/`
+- Main spec: `openspec/specs/frontend-shell-cache/spec.md`
