@@ -112,6 +112,8 @@ const ROLE_SELECT_OPTIONS: FormSelectOption[] = [
         </p>
         <p class="auth-footer">
           <a routerLink="/privacy-policy">Privacy Policy</a>
+          ·
+          <a routerLink="/terms-of-service">Terms of Service</a>
         </p>
       </div>
     </div>

@@ -33,6 +33,13 @@ describe('RegisterComponent brand', () => {
     expect(link!.textContent?.toLowerCase()).toContain('privacy');
   });
 
+  it('links to the terms of service', () => {
+    const link = fixture.nativeElement.querySelector('a[href="/terms-of-service"]') as HTMLAnchorElement | null;
+    expect(link).toBeTruthy();
+    expect(link!.textContent?.toLowerCase()).toContain('terms');
+  });
+
+
   it('sends an optional birthday and omits it when blank', async () => {
     const registerAndLogin = vi.fn(() => of({ access_token: 't' }));
     TestBed.resetTestingModule();

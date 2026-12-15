@@ -76,6 +76,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     await opener(uri);
   }
 
+  Future<void> _openTermsOfService() async {
+    final uri = Uri.parse(AppConfig.termsOfServiceUrl);
+    final opener =
+        widget.openUrl ??
+        (url) => launchUrl(url, mode: LaunchMode.externalApplication);
+    await opener(uri);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -238,6 +246,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     onPressed: _openPrivacyPolicy,
                     icon: const Icon(Icons.privacy_tip_outlined),
                     label: const Text('Privacy Policy'),
+                  ),
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: _openTermsOfService,
+                    icon: const Icon(Icons.description_outlined),
+                    label: const Text('Terms of Service'),
                   ),
                   const SizedBox(height: 16),
                   OutlinedButton.icon(
