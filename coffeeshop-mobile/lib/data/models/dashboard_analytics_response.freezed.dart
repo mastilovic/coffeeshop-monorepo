@@ -258,6 +258,7 @@ mixin _$DashboardAnalyticsAggregate {
   int get employeeCount => throw _privateConstructorUsedError;
   int get tableCount => throw _privateConstructorUsedError;
   int get menuCount => throw _privateConstructorUsedError;
+  QuietPeriodSummary? get quietPeriods => throw _privateConstructorUsedError;
 
   /// Serializes this DashboardAnalyticsAggregate to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -292,7 +293,10 @@ abstract class $DashboardAnalyticsAggregateCopyWith<$Res> {
     int employeeCount,
     int tableCount,
     int menuCount,
+    QuietPeriodSummary? quietPeriods,
   });
+
+  $QuietPeriodSummaryCopyWith<$Res>? get quietPeriods;
 }
 
 /// @nodoc
@@ -324,6 +328,7 @@ class _$DashboardAnalyticsAggregateCopyWithImpl<
     Object? employeeCount = null,
     Object? tableCount = null,
     Object? menuCount = null,
+    Object? quietPeriods = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -372,9 +377,27 @@ class _$DashboardAnalyticsAggregateCopyWithImpl<
                 ? _value.menuCount
                 : menuCount // ignore: cast_nullable_to_non_nullable
                       as int,
+            quietPeriods: freezed == quietPeriods
+                ? _value.quietPeriods
+                : quietPeriods // ignore: cast_nullable_to_non_nullable
+                      as QuietPeriodSummary?,
           )
           as $Val,
     );
+  }
+
+  /// Create a copy of DashboardAnalyticsAggregate
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $QuietPeriodSummaryCopyWith<$Res>? get quietPeriods {
+    if (_value.quietPeriods == null) {
+      return null;
+    }
+
+    return $QuietPeriodSummaryCopyWith<$Res>(_value.quietPeriods!, (value) {
+      return _then(_value.copyWith(quietPeriods: value) as $Val);
+    });
   }
 }
 
@@ -399,7 +422,11 @@ abstract class _$$DashboardAnalyticsAggregateImplCopyWith<$Res>
     int employeeCount,
     int tableCount,
     int menuCount,
+    QuietPeriodSummary? quietPeriods,
   });
+
+  @override
+  $QuietPeriodSummaryCopyWith<$Res>? get quietPeriods;
 }
 
 /// @nodoc
@@ -431,6 +458,7 @@ class __$$DashboardAnalyticsAggregateImplCopyWithImpl<$Res>
     Object? employeeCount = null,
     Object? tableCount = null,
     Object? menuCount = null,
+    Object? quietPeriods = freezed,
   }) {
     return _then(
       _$DashboardAnalyticsAggregateImpl(
@@ -478,6 +506,10 @@ class __$$DashboardAnalyticsAggregateImplCopyWithImpl<$Res>
             ? _value.menuCount
             : menuCount // ignore: cast_nullable_to_non_nullable
                   as int,
+        quietPeriods: freezed == quietPeriods
+            ? _value.quietPeriods
+            : quietPeriods // ignore: cast_nullable_to_non_nullable
+                  as QuietPeriodSummary?,
       ),
     );
   }
@@ -499,6 +531,7 @@ class _$DashboardAnalyticsAggregateImpl
     this.employeeCount = 0,
     this.tableCount = 0,
     this.menuCount = 0,
+    this.quietPeriods,
   });
 
   factory _$DashboardAnalyticsAggregateImpl.fromJson(
@@ -537,10 +570,12 @@ class _$DashboardAnalyticsAggregateImpl
   @override
   @JsonKey()
   final int menuCount;
+  @override
+  final QuietPeriodSummary? quietPeriods;
 
   @override
   String toString() {
-    return 'DashboardAnalyticsAggregate(shopCount: $shopCount, reservationCount: $reservationCount, pendingReservationRequestCount: $pendingReservationRequestCount, eventCount: $eventCount, reviewCount: $reviewCount, averageRating: $averageRating, communityPostCount: $communityPostCount, memberCount: $memberCount, employeeCount: $employeeCount, tableCount: $tableCount, menuCount: $menuCount)';
+    return 'DashboardAnalyticsAggregate(shopCount: $shopCount, reservationCount: $reservationCount, pendingReservationRequestCount: $pendingReservationRequestCount, eventCount: $eventCount, reviewCount: $reviewCount, averageRating: $averageRating, communityPostCount: $communityPostCount, memberCount: $memberCount, employeeCount: $employeeCount, tableCount: $tableCount, menuCount: $menuCount, quietPeriods: $quietPeriods)';
   }
 
   @override
@@ -573,7 +608,9 @@ class _$DashboardAnalyticsAggregateImpl
             (identical(other.tableCount, tableCount) ||
                 other.tableCount == tableCount) &&
             (identical(other.menuCount, menuCount) ||
-                other.menuCount == menuCount));
+                other.menuCount == menuCount) &&
+            (identical(other.quietPeriods, quietPeriods) ||
+                other.quietPeriods == quietPeriods));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -591,6 +628,7 @@ class _$DashboardAnalyticsAggregateImpl
     employeeCount,
     tableCount,
     menuCount,
+    quietPeriods,
   );
 
   /// Create a copy of DashboardAnalyticsAggregate
@@ -624,6 +662,7 @@ abstract class _DashboardAnalyticsAggregate
     final int employeeCount,
     final int tableCount,
     final int menuCount,
+    final QuietPeriodSummary? quietPeriods,
   }) = _$DashboardAnalyticsAggregateImpl;
 
   factory _DashboardAnalyticsAggregate.fromJson(Map<String, dynamic> json) =
@@ -651,6 +690,8 @@ abstract class _DashboardAnalyticsAggregate
   int get tableCount;
   @override
   int get menuCount;
+  @override
+  QuietPeriodSummary? get quietPeriods;
 
   /// Create a copy of DashboardAnalyticsAggregate
   /// with the given fields replaced by the non-null parameter values.
@@ -681,6 +722,7 @@ mixin _$DashboardShopAnalytics {
   int get employeeCount => throw _privateConstructorUsedError;
   int get tableCount => throw _privateConstructorUsedError;
   int get menuCount => throw _privateConstructorUsedError;
+  QuietPeriodSummary? get quietPeriods => throw _privateConstructorUsedError;
 
   /// Serializes this DashboardShopAnalytics to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -713,7 +755,10 @@ abstract class $DashboardShopAnalyticsCopyWith<$Res> {
     int employeeCount,
     int tableCount,
     int menuCount,
+    QuietPeriodSummary? quietPeriods,
   });
+
+  $QuietPeriodSummaryCopyWith<$Res>? get quietPeriods;
 }
 
 /// @nodoc
@@ -747,6 +792,7 @@ class _$DashboardShopAnalyticsCopyWithImpl<
     Object? employeeCount = null,
     Object? tableCount = null,
     Object? menuCount = null,
+    Object? quietPeriods = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -803,9 +849,27 @@ class _$DashboardShopAnalyticsCopyWithImpl<
                 ? _value.menuCount
                 : menuCount // ignore: cast_nullable_to_non_nullable
                       as int,
+            quietPeriods: freezed == quietPeriods
+                ? _value.quietPeriods
+                : quietPeriods // ignore: cast_nullable_to_non_nullable
+                      as QuietPeriodSummary?,
           )
           as $Val,
     );
+  }
+
+  /// Create a copy of DashboardShopAnalytics
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $QuietPeriodSummaryCopyWith<$Res>? get quietPeriods {
+    if (_value.quietPeriods == null) {
+      return null;
+    }
+
+    return $QuietPeriodSummaryCopyWith<$Res>(_value.quietPeriods!, (value) {
+      return _then(_value.copyWith(quietPeriods: value) as $Val);
+    });
   }
 }
 
@@ -832,7 +896,11 @@ abstract class _$$DashboardShopAnalyticsImplCopyWith<$Res>
     int employeeCount,
     int tableCount,
     int menuCount,
+    QuietPeriodSummary? quietPeriods,
   });
+
+  @override
+  $QuietPeriodSummaryCopyWith<$Res>? get quietPeriods;
 }
 
 /// @nodoc
@@ -863,6 +931,7 @@ class __$$DashboardShopAnalyticsImplCopyWithImpl<$Res>
     Object? employeeCount = null,
     Object? tableCount = null,
     Object? menuCount = null,
+    Object? quietPeriods = freezed,
   }) {
     return _then(
       _$DashboardShopAnalyticsImpl(
@@ -918,6 +987,10 @@ class __$$DashboardShopAnalyticsImplCopyWithImpl<$Res>
             ? _value.menuCount
             : menuCount // ignore: cast_nullable_to_non_nullable
                   as int,
+        quietPeriods: freezed == quietPeriods
+            ? _value.quietPeriods
+            : quietPeriods // ignore: cast_nullable_to_non_nullable
+                  as QuietPeriodSummary?,
       ),
     );
   }
@@ -940,6 +1013,7 @@ class _$DashboardShopAnalyticsImpl implements _DashboardShopAnalytics {
     this.employeeCount = 0,
     this.tableCount = 0,
     this.menuCount = 0,
+    this.quietPeriods,
   });
 
   factory _$DashboardShopAnalyticsImpl.fromJson(Map<String, dynamic> json) =>
@@ -980,10 +1054,12 @@ class _$DashboardShopAnalyticsImpl implements _DashboardShopAnalytics {
   @override
   @JsonKey()
   final int menuCount;
+  @override
+  final QuietPeriodSummary? quietPeriods;
 
   @override
   String toString() {
-    return 'DashboardShopAnalytics(shopId: $shopId, shopName: $shopName, city: $city, reservationCount: $reservationCount, pendingReservationRequestCount: $pendingReservationRequestCount, eventCount: $eventCount, reviewCount: $reviewCount, averageRating: $averageRating, communityPostCount: $communityPostCount, memberCount: $memberCount, employeeCount: $employeeCount, tableCount: $tableCount, menuCount: $menuCount)';
+    return 'DashboardShopAnalytics(shopId: $shopId, shopName: $shopName, city: $city, reservationCount: $reservationCount, pendingReservationRequestCount: $pendingReservationRequestCount, eventCount: $eventCount, reviewCount: $reviewCount, averageRating: $averageRating, communityPostCount: $communityPostCount, memberCount: $memberCount, employeeCount: $employeeCount, tableCount: $tableCount, menuCount: $menuCount, quietPeriods: $quietPeriods)';
   }
 
   @override
@@ -1018,7 +1094,9 @@ class _$DashboardShopAnalyticsImpl implements _DashboardShopAnalytics {
             (identical(other.tableCount, tableCount) ||
                 other.tableCount == tableCount) &&
             (identical(other.menuCount, menuCount) ||
-                other.menuCount == menuCount));
+                other.menuCount == menuCount) &&
+            (identical(other.quietPeriods, quietPeriods) ||
+                other.quietPeriods == quietPeriods));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1038,6 +1116,7 @@ class _$DashboardShopAnalyticsImpl implements _DashboardShopAnalytics {
     employeeCount,
     tableCount,
     menuCount,
+    quietPeriods,
   );
 
   /// Create a copy of DashboardShopAnalytics
@@ -1073,6 +1152,7 @@ abstract class _DashboardShopAnalytics implements DashboardShopAnalytics {
     final int employeeCount,
     final int tableCount,
     final int menuCount,
+    final QuietPeriodSummary? quietPeriods,
   }) = _$DashboardShopAnalyticsImpl;
 
   factory _DashboardShopAnalytics.fromJson(Map<String, dynamic> json) =
@@ -1104,6 +1184,8 @@ abstract class _DashboardShopAnalytics implements DashboardShopAnalytics {
   int get tableCount;
   @override
   int get menuCount;
+  @override
+  QuietPeriodSummary? get quietPeriods;
 
   /// Create a copy of DashboardShopAnalytics
   /// with the given fields replaced by the non-null parameter values.
@@ -1111,4 +1193,471 @@ abstract class _DashboardShopAnalytics implements DashboardShopAnalytics {
   @JsonKey(includeFromJson: false, includeToJson: false)
   _$$DashboardShopAnalyticsImplCopyWith<_$DashboardShopAnalyticsImpl>
   get copyWith => throw _privateConstructorUsedError;
+}
+
+QuietSlot _$QuietSlotFromJson(Map<String, dynamic> json) {
+  return _QuietSlot.fromJson(json);
+}
+
+/// @nodoc
+mixin _$QuietSlot {
+  String get weekday => throw _privateConstructorUsedError;
+  String get daypart => throw _privateConstructorUsedError;
+  int get count => throw _privateConstructorUsedError;
+
+  /// Serializes this QuietSlot to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of QuietSlot
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $QuietSlotCopyWith<QuietSlot> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $QuietSlotCopyWith<$Res> {
+  factory $QuietSlotCopyWith(QuietSlot value, $Res Function(QuietSlot) then) =
+      _$QuietSlotCopyWithImpl<$Res, QuietSlot>;
+  @useResult
+  $Res call({String weekday, String daypart, int count});
+}
+
+/// @nodoc
+class _$QuietSlotCopyWithImpl<$Res, $Val extends QuietSlot>
+    implements $QuietSlotCopyWith<$Res> {
+  _$QuietSlotCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of QuietSlot
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? weekday = null,
+    Object? daypart = null,
+    Object? count = null,
+  }) {
+    return _then(
+      _value.copyWith(
+            weekday: null == weekday
+                ? _value.weekday
+                : weekday // ignore: cast_nullable_to_non_nullable
+                      as String,
+            daypart: null == daypart
+                ? _value.daypart
+                : daypart // ignore: cast_nullable_to_non_nullable
+                      as String,
+            count: null == count
+                ? _value.count
+                : count // ignore: cast_nullable_to_non_nullable
+                      as int,
+          )
+          as $Val,
+    );
+  }
+}
+
+/// @nodoc
+abstract class _$$QuietSlotImplCopyWith<$Res>
+    implements $QuietSlotCopyWith<$Res> {
+  factory _$$QuietSlotImplCopyWith(
+    _$QuietSlotImpl value,
+    $Res Function(_$QuietSlotImpl) then,
+  ) = __$$QuietSlotImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({String weekday, String daypart, int count});
+}
+
+/// @nodoc
+class __$$QuietSlotImplCopyWithImpl<$Res>
+    extends _$QuietSlotCopyWithImpl<$Res, _$QuietSlotImpl>
+    implements _$$QuietSlotImplCopyWith<$Res> {
+  __$$QuietSlotImplCopyWithImpl(
+    _$QuietSlotImpl _value,
+    $Res Function(_$QuietSlotImpl) _then,
+  ) : super(_value, _then);
+
+  /// Create a copy of QuietSlot
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? weekday = null,
+    Object? daypart = null,
+    Object? count = null,
+  }) {
+    return _then(
+      _$QuietSlotImpl(
+        weekday: null == weekday
+            ? _value.weekday
+            : weekday // ignore: cast_nullable_to_non_nullable
+                  as String,
+        daypart: null == daypart
+            ? _value.daypart
+            : daypart // ignore: cast_nullable_to_non_nullable
+                  as String,
+        count: null == count
+            ? _value.count
+            : count // ignore: cast_nullable_to_non_nullable
+                  as int,
+      ),
+    );
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$QuietSlotImpl implements _QuietSlot {
+  const _$QuietSlotImpl({
+    required this.weekday,
+    required this.daypart,
+    this.count = 0,
+  });
+
+  factory _$QuietSlotImpl.fromJson(Map<String, dynamic> json) =>
+      _$$QuietSlotImplFromJson(json);
+
+  @override
+  final String weekday;
+  @override
+  final String daypart;
+  @override
+  @JsonKey()
+  final int count;
+
+  @override
+  String toString() {
+    return 'QuietSlot(weekday: $weekday, daypart: $daypart, count: $count)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$QuietSlotImpl &&
+            (identical(other.weekday, weekday) || other.weekday == weekday) &&
+            (identical(other.daypart, daypart) || other.daypart == daypart) &&
+            (identical(other.count, count) || other.count == count));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(runtimeType, weekday, daypart, count);
+
+  /// Create a copy of QuietSlot
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$QuietSlotImplCopyWith<_$QuietSlotImpl> get copyWith =>
+      __$$QuietSlotImplCopyWithImpl<_$QuietSlotImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$QuietSlotImplToJson(this);
+  }
+}
+
+abstract class _QuietSlot implements QuietSlot {
+  const factory _QuietSlot({
+    required final String weekday,
+    required final String daypart,
+    final int count,
+  }) = _$QuietSlotImpl;
+
+  factory _QuietSlot.fromJson(Map<String, dynamic> json) =
+      _$QuietSlotImpl.fromJson;
+
+  @override
+  String get weekday;
+  @override
+  String get daypart;
+  @override
+  int get count;
+
+  /// Create a copy of QuietSlot
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$QuietSlotImplCopyWith<_$QuietSlotImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+QuietPeriodSummary _$QuietPeriodSummaryFromJson(Map<String, dynamic> json) {
+  return _QuietPeriodSummary.fromJson(json);
+}
+
+/// @nodoc
+mixin _$QuietPeriodSummary {
+  int get windowDays => throw _privateConstructorUsedError;
+  int get totalEvents => throw _privateConstructorUsedError;
+  bool get insufficientData => throw _privateConstructorUsedError;
+  List<QuietSlot> get slots => throw _privateConstructorUsedError;
+  List<QuietSlot> get quietest => throw _privateConstructorUsedError;
+
+  /// Serializes this QuietPeriodSummary to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of QuietPeriodSummary
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $QuietPeriodSummaryCopyWith<QuietPeriodSummary> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $QuietPeriodSummaryCopyWith<$Res> {
+  factory $QuietPeriodSummaryCopyWith(
+    QuietPeriodSummary value,
+    $Res Function(QuietPeriodSummary) then,
+  ) = _$QuietPeriodSummaryCopyWithImpl<$Res, QuietPeriodSummary>;
+  @useResult
+  $Res call({
+    int windowDays,
+    int totalEvents,
+    bool insufficientData,
+    List<QuietSlot> slots,
+    List<QuietSlot> quietest,
+  });
+}
+
+/// @nodoc
+class _$QuietPeriodSummaryCopyWithImpl<$Res, $Val extends QuietPeriodSummary>
+    implements $QuietPeriodSummaryCopyWith<$Res> {
+  _$QuietPeriodSummaryCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of QuietPeriodSummary
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? windowDays = null,
+    Object? totalEvents = null,
+    Object? insufficientData = null,
+    Object? slots = null,
+    Object? quietest = null,
+  }) {
+    return _then(
+      _value.copyWith(
+            windowDays: null == windowDays
+                ? _value.windowDays
+                : windowDays // ignore: cast_nullable_to_non_nullable
+                      as int,
+            totalEvents: null == totalEvents
+                ? _value.totalEvents
+                : totalEvents // ignore: cast_nullable_to_non_nullable
+                      as int,
+            insufficientData: null == insufficientData
+                ? _value.insufficientData
+                : insufficientData // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            slots: null == slots
+                ? _value.slots
+                : slots // ignore: cast_nullable_to_non_nullable
+                      as List<QuietSlot>,
+            quietest: null == quietest
+                ? _value.quietest
+                : quietest // ignore: cast_nullable_to_non_nullable
+                      as List<QuietSlot>,
+          )
+          as $Val,
+    );
+  }
+}
+
+/// @nodoc
+abstract class _$$QuietPeriodSummaryImplCopyWith<$Res>
+    implements $QuietPeriodSummaryCopyWith<$Res> {
+  factory _$$QuietPeriodSummaryImplCopyWith(
+    _$QuietPeriodSummaryImpl value,
+    $Res Function(_$QuietPeriodSummaryImpl) then,
+  ) = __$$QuietPeriodSummaryImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({
+    int windowDays,
+    int totalEvents,
+    bool insufficientData,
+    List<QuietSlot> slots,
+    List<QuietSlot> quietest,
+  });
+}
+
+/// @nodoc
+class __$$QuietPeriodSummaryImplCopyWithImpl<$Res>
+    extends _$QuietPeriodSummaryCopyWithImpl<$Res, _$QuietPeriodSummaryImpl>
+    implements _$$QuietPeriodSummaryImplCopyWith<$Res> {
+  __$$QuietPeriodSummaryImplCopyWithImpl(
+    _$QuietPeriodSummaryImpl _value,
+    $Res Function(_$QuietPeriodSummaryImpl) _then,
+  ) : super(_value, _then);
+
+  /// Create a copy of QuietPeriodSummary
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? windowDays = null,
+    Object? totalEvents = null,
+    Object? insufficientData = null,
+    Object? slots = null,
+    Object? quietest = null,
+  }) {
+    return _then(
+      _$QuietPeriodSummaryImpl(
+        windowDays: null == windowDays
+            ? _value.windowDays
+            : windowDays // ignore: cast_nullable_to_non_nullable
+                  as int,
+        totalEvents: null == totalEvents
+            ? _value.totalEvents
+            : totalEvents // ignore: cast_nullable_to_non_nullable
+                  as int,
+        insufficientData: null == insufficientData
+            ? _value.insufficientData
+            : insufficientData // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        slots: null == slots
+            ? _value._slots
+            : slots // ignore: cast_nullable_to_non_nullable
+                  as List<QuietSlot>,
+        quietest: null == quietest
+            ? _value._quietest
+            : quietest // ignore: cast_nullable_to_non_nullable
+                  as List<QuietSlot>,
+      ),
+    );
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$QuietPeriodSummaryImpl implements _QuietPeriodSummary {
+  const _$QuietPeriodSummaryImpl({
+    this.windowDays = 28,
+    this.totalEvents = 0,
+    this.insufficientData = true,
+    final List<QuietSlot> slots = const [],
+    final List<QuietSlot> quietest = const [],
+  }) : _slots = slots,
+       _quietest = quietest;
+
+  factory _$QuietPeriodSummaryImpl.fromJson(Map<String, dynamic> json) =>
+      _$$QuietPeriodSummaryImplFromJson(json);
+
+  @override
+  @JsonKey()
+  final int windowDays;
+  @override
+  @JsonKey()
+  final int totalEvents;
+  @override
+  @JsonKey()
+  final bool insufficientData;
+  final List<QuietSlot> _slots;
+  @override
+  @JsonKey()
+  List<QuietSlot> get slots {
+    if (_slots is EqualUnmodifiableListView) return _slots;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_slots);
+  }
+
+  final List<QuietSlot> _quietest;
+  @override
+  @JsonKey()
+  List<QuietSlot> get quietest {
+    if (_quietest is EqualUnmodifiableListView) return _quietest;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_quietest);
+  }
+
+  @override
+  String toString() {
+    return 'QuietPeriodSummary(windowDays: $windowDays, totalEvents: $totalEvents, insufficientData: $insufficientData, slots: $slots, quietest: $quietest)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$QuietPeriodSummaryImpl &&
+            (identical(other.windowDays, windowDays) ||
+                other.windowDays == windowDays) &&
+            (identical(other.totalEvents, totalEvents) ||
+                other.totalEvents == totalEvents) &&
+            (identical(other.insufficientData, insufficientData) ||
+                other.insufficientData == insufficientData) &&
+            const DeepCollectionEquality().equals(other._slots, _slots) &&
+            const DeepCollectionEquality().equals(other._quietest, _quietest));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(
+    runtimeType,
+    windowDays,
+    totalEvents,
+    insufficientData,
+    const DeepCollectionEquality().hash(_slots),
+    const DeepCollectionEquality().hash(_quietest),
+  );
+
+  /// Create a copy of QuietPeriodSummary
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$QuietPeriodSummaryImplCopyWith<_$QuietPeriodSummaryImpl> get copyWith =>
+      __$$QuietPeriodSummaryImplCopyWithImpl<_$QuietPeriodSummaryImpl>(
+        this,
+        _$identity,
+      );
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$QuietPeriodSummaryImplToJson(this);
+  }
+}
+
+abstract class _QuietPeriodSummary implements QuietPeriodSummary {
+  const factory _QuietPeriodSummary({
+    final int windowDays,
+    final int totalEvents,
+    final bool insufficientData,
+    final List<QuietSlot> slots,
+    final List<QuietSlot> quietest,
+  }) = _$QuietPeriodSummaryImpl;
+
+  factory _QuietPeriodSummary.fromJson(Map<String, dynamic> json) =
+      _$QuietPeriodSummaryImpl.fromJson;
+
+  @override
+  int get windowDays;
+  @override
+  int get totalEvents;
+  @override
+  bool get insufficientData;
+  @override
+  List<QuietSlot> get slots;
+  @override
+  List<QuietSlot> get quietest;
+
+  /// Create a copy of QuietPeriodSummary
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$QuietPeriodSummaryImplCopyWith<_$QuietPeriodSummaryImpl> get copyWith =>
+      throw _privateConstructorUsedError;
 }

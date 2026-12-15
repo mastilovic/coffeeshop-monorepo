@@ -6,6 +6,7 @@ import { LayoutComponent } from './layout.component';
 import { AuthService } from '../../services/auth.service';
 import { ProfileService } from '../../services/profile.service';
 import { SubscriptionService } from '../../services/subscription.service';
+import { NotificationService } from '../../services/notification.service';
 
 describe('LayoutComponent brand', () => {
   let fixture: ComponentFixture<LayoutComponent>;
@@ -33,6 +34,13 @@ describe('LayoutComponent brand', () => {
         {
           provide: SubscriptionService,
           useValue: { clear: vi.fn() },
+        },
+        {
+          provide: NotificationService,
+          useValue: {
+            unreadCount: vi.fn(() => of({ unreadCount: 0 })),
+            list: vi.fn(() => of({ notifications: [], unreadCount: 0 })),
+          },
         },
       ],
     }).compileComponents();

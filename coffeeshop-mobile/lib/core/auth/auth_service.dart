@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../data/models/birthday_dto.dart';
 import '../../data/models/user_profile_response_dto.dart';
 import '../../data/services/auth_api_service.dart';
 import 'token_storage.dart';
@@ -79,6 +80,7 @@ class AuthService {
     required String email,
     required String password,
     required String role,
+    BirthdayDto? birthday,
   }) async {
     await _authApiService.register(
       name: name,
@@ -86,6 +88,7 @@ class AuthService {
       email: email,
       password: password,
       role: role,
+      birthday: birthday,
     );
 
     final tokenResponse = await _authApiService.login(email, password);

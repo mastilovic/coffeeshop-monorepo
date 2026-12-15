@@ -9,8 +9,9 @@ import '../../../shared/widgets/loading_indicator.dart';
 
 const upgradeToProLabel = 'Upgrade to Pro';
 
-final dashboardAnalyticsProvider =
-    FutureProvider<DashboardAnalyticsResponse>((ref) async {
+final dashboardAnalyticsProvider = FutureProvider<DashboardAnalyticsResponse>((
+  ref,
+) async {
   final apiService = ref.watch(dashboardApiServiceProvider);
   final data = await apiService.getAnalytics();
   return DashboardAnalyticsResponse.fromJson(data);
@@ -33,9 +34,9 @@ class AnalyticsSection extends ConsumerWidget {
         children: [
           Text(
             'Pro Analytics',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           if (!permissions.canUseFeature(SubscriptionFeature.analytics))
@@ -89,8 +90,8 @@ class _AnalyticsContent extends ConsumerWidget {
       error: (_, __) => Text(
         'Unable to load analytics right now.',
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.error,
-            ),
+          color: Theme.of(context).colorScheme.error,
+        ),
       ),
       data: (data) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,6 +100,8 @@ class _AnalyticsContent extends ConsumerWidget {
           if (data.shops.isNotEmpty) ...[
             const SizedBox(height: 12),
             _ShopBreakdown(shops: data.shops),
+            const SizedBox(height: 12),
+            _QuietPeriods(shops: data.shops),
           ],
         ],
       ),
@@ -142,11 +145,7 @@ class _AggregateMetrics extends StatelessWidget {
 }
 
 class _MetricTile extends StatelessWidget {
-  const _MetricTile({
-    required this.label,
-    required this.value,
-    this.subtitle,
-  });
+  const _MetricTile({required this.label, required this.value, this.subtitle});
 
   final String label;
   final int value;
@@ -166,9 +165,9 @@ class _MetricTile extends StatelessWidget {
         children: [
           Text(
             value.toString(),
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
           Text(
             subtitle != null ? '$label ($subtitle)' : label,
@@ -176,6 +175,38 @@ class _MetricTile extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _QuietPeriods extends StatelessWidget {
+  const _QuietPeriods({required this.shops});
+
+  final List<DashboardShopAnalytics> shops;
+
+  @override
+  Widget build(BuildContext context) {
+    final summaries = shops
+        .map((shop) => shop.quietPeriods)
+        .whereType<QuietPeriodSummary>();
+    if (summaries.isEmpty) return const SizedBox.shrink();
+    return Column(
+      key: const Key('quiet-periods'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final quiet in summaries)
+          if (quiet.insufficientData || quiet.totalEvents == 0)
+            const Text(
+              'Not enough visits yet to suggest a quiet time.',
+              key: Key('quiet-insufficient'),
+            )
+          else
+            for (final slot in quiet.quietest)
+              Text(
+                '${slot.weekday} ${slot.daypart}',
+                key: const Key('quiet-slot'),
+              ),
+      ],
     );
   }
 }

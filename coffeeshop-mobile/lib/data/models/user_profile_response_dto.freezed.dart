@@ -513,6 +513,8 @@ mixin _$UserProfileResponseDto {
   Map<String, bool> get entitlements => throw _privateConstructorUsedError;
   @JsonKey(fromJson: _limitsFromJson, toJson: _limitsToJson)
   Map<String, LimitUsageDto> get limits => throw _privateConstructorUsedError;
+  BirthdayDto? get birthday => throw _privateConstructorUsedError;
+  bool get birthdayEditable => throw _privateConstructorUsedError;
 
   /// Serializes this UserProfileResponseDto to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -542,9 +544,12 @@ abstract class $UserProfileResponseDtoCopyWith<$Res> {
     Map<String, bool> entitlements,
     @JsonKey(fromJson: _limitsFromJson, toJson: _limitsToJson)
     Map<String, LimitUsageDto> limits,
+    BirthdayDto? birthday,
+    bool birthdayEditable,
   });
 
   $SubscriptionSummaryDtoCopyWith<$Res>? get subscription;
+  $BirthdayDtoCopyWith<$Res>? get birthday;
 }
 
 /// @nodoc
@@ -574,6 +579,8 @@ class _$UserProfileResponseDtoCopyWithImpl<
     Object? subscription = freezed,
     Object? entitlements = null,
     Object? limits = null,
+    Object? birthday = freezed,
+    Object? birthdayEditable = null,
   }) {
     return _then(
       _value.copyWith(
@@ -613,6 +620,14 @@ class _$UserProfileResponseDtoCopyWithImpl<
                 ? _value.limits
                 : limits // ignore: cast_nullable_to_non_nullable
                       as Map<String, LimitUsageDto>,
+            birthday: freezed == birthday
+                ? _value.birthday
+                : birthday // ignore: cast_nullable_to_non_nullable
+                      as BirthdayDto?,
+            birthdayEditable: null == birthdayEditable
+                ? _value.birthdayEditable
+                : birthdayEditable // ignore: cast_nullable_to_non_nullable
+                      as bool,
           )
           as $Val,
     );
@@ -629,6 +644,20 @@ class _$UserProfileResponseDtoCopyWithImpl<
 
     return $SubscriptionSummaryDtoCopyWith<$Res>(_value.subscription!, (value) {
       return _then(_value.copyWith(subscription: value) as $Val);
+    });
+  }
+
+  /// Create a copy of UserProfileResponseDto
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $BirthdayDtoCopyWith<$Res>? get birthday {
+    if (_value.birthday == null) {
+      return null;
+    }
+
+    return $BirthdayDtoCopyWith<$Res>(_value.birthday!, (value) {
+      return _then(_value.copyWith(birthday: value) as $Val);
     });
   }
 }
@@ -653,10 +682,14 @@ abstract class _$$UserProfileResponseDtoImplCopyWith<$Res>
     Map<String, bool> entitlements,
     @JsonKey(fromJson: _limitsFromJson, toJson: _limitsToJson)
     Map<String, LimitUsageDto> limits,
+    BirthdayDto? birthday,
+    bool birthdayEditable,
   });
 
   @override
   $SubscriptionSummaryDtoCopyWith<$Res>? get subscription;
+  @override
+  $BirthdayDtoCopyWith<$Res>? get birthday;
 }
 
 /// @nodoc
@@ -683,6 +716,8 @@ class __$$UserProfileResponseDtoImplCopyWithImpl<$Res>
     Object? subscription = freezed,
     Object? entitlements = null,
     Object? limits = null,
+    Object? birthday = freezed,
+    Object? birthdayEditable = null,
   }) {
     return _then(
       _$UserProfileResponseDtoImpl(
@@ -722,6 +757,14 @@ class __$$UserProfileResponseDtoImplCopyWithImpl<$Res>
             ? _value._limits
             : limits // ignore: cast_nullable_to_non_nullable
                   as Map<String, LimitUsageDto>,
+        birthday: freezed == birthday
+            ? _value.birthday
+            : birthday // ignore: cast_nullable_to_non_nullable
+                  as BirthdayDto?,
+        birthdayEditable: null == birthdayEditable
+            ? _value.birthdayEditable
+            : birthdayEditable // ignore: cast_nullable_to_non_nullable
+                  as bool,
       ),
     );
   }
@@ -741,6 +784,8 @@ class _$UserProfileResponseDtoImpl implements _UserProfileResponseDto {
     final Map<String, bool> entitlements = const {},
     @JsonKey(fromJson: _limitsFromJson, toJson: _limitsToJson)
     final Map<String, LimitUsageDto> limits = const {},
+    this.birthday,
+    this.birthdayEditable = true,
   }) : _favouriteShops = favouriteShops,
        _entitlements = entitlements,
        _limits = limits;
@@ -788,8 +833,14 @@ class _$UserProfileResponseDtoImpl implements _UserProfileResponseDto {
   }
 
   @override
+  final BirthdayDto? birthday;
+  @override
+  @JsonKey()
+  final bool birthdayEditable;
+
+  @override
   String toString() {
-    return 'UserProfileResponseDto(id: $id, name: $name, username: $username, email: $email, userType: $userType, favouriteShops: $favouriteShops, subscription: $subscription, entitlements: $entitlements, limits: $limits)';
+    return 'UserProfileResponseDto(id: $id, name: $name, username: $username, email: $email, userType: $userType, favouriteShops: $favouriteShops, subscription: $subscription, entitlements: $entitlements, limits: $limits, birthday: $birthday, birthdayEditable: $birthdayEditable)';
   }
 
   @override
@@ -814,7 +865,11 @@ class _$UserProfileResponseDtoImpl implements _UserProfileResponseDto {
               other._entitlements,
               _entitlements,
             ) &&
-            const DeepCollectionEquality().equals(other._limits, _limits));
+            const DeepCollectionEquality().equals(other._limits, _limits) &&
+            (identical(other.birthday, birthday) ||
+                other.birthday == birthday) &&
+            (identical(other.birthdayEditable, birthdayEditable) ||
+                other.birthdayEditable == birthdayEditable));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -830,6 +885,8 @@ class _$UserProfileResponseDtoImpl implements _UserProfileResponseDto {
     subscription,
     const DeepCollectionEquality().hash(_entitlements),
     const DeepCollectionEquality().hash(_limits),
+    birthday,
+    birthdayEditable,
   );
 
   /// Create a copy of UserProfileResponseDto
@@ -862,6 +919,8 @@ abstract class _UserProfileResponseDto implements UserProfileResponseDto {
     final Map<String, bool> entitlements,
     @JsonKey(fromJson: _limitsFromJson, toJson: _limitsToJson)
     final Map<String, LimitUsageDto> limits,
+    final BirthdayDto? birthday,
+    final bool birthdayEditable,
   }) = _$UserProfileResponseDtoImpl;
 
   factory _UserProfileResponseDto.fromJson(Map<String, dynamic> json) =
@@ -886,6 +945,10 @@ abstract class _UserProfileResponseDto implements UserProfileResponseDto {
   @override
   @JsonKey(fromJson: _limitsFromJson, toJson: _limitsToJson)
   Map<String, LimitUsageDto> get limits;
+  @override
+  BirthdayDto? get birthday;
+  @override
+  bool get birthdayEditable;
 
   /// Create a copy of UserProfileResponseDto
   /// with the given fields replaced by the non-null parameter values.

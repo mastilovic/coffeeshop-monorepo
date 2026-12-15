@@ -26,6 +26,12 @@ export interface UserResponseDto {
   reservations: ReservationResponseDto[];
 }
 
+export interface BirthdayDto {
+  month: number;
+  day: number;
+  year?: number;
+}
+
 export interface UserProfileResponseDto {
   id: string;
   name: string;
@@ -39,6 +45,8 @@ export interface UserProfileResponseDto {
   subscription?: SubscriptionSummary;
   entitlements?: Record<string, boolean>;
   limits?: Record<string, LimitUsage>;
+  birthday?: BirthdayDto | null;
+  birthdayEditable?: boolean;
 }
 
 export interface UserSummaryDto {
@@ -72,6 +80,7 @@ export interface RegisterRequest {
   email: string;
   password: string;
   role: 'customer' | 'shop_owner';
+  birthday?: BirthdayDto;
 }
 
 export interface LoginRequest {

@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"time"
 
 	"github.com/mastilovic/coffeeshop-go/internal/apperror"
 	"github.com/mastilovic/coffeeshop-go/internal/middleware"
@@ -9,13 +10,23 @@ import (
 )
 
 type User struct {
-	ID              string `gorm:"column:id;primaryKey" json:"id"`
-	Name            string `gorm:"column:name" json:"name"`
-	Username        string `gorm:"column:username" json:"username"`
-	Email           string `gorm:"column:email" json:"email"`
-	Password        string `gorm:"column:password" json:"-"`
-	UserType        string `gorm:"column:user_type" json:"userType"`
-	KeycloakSubject string `gorm:"column:keycloak_subject" json:"-"`
+	ID                string     `gorm:"column:id;primaryKey" json:"id"`
+	Name              string     `gorm:"column:name" json:"name"`
+	Username          string     `gorm:"column:username" json:"username"`
+	Email             string     `gorm:"column:email" json:"email"`
+	Password          string     `gorm:"column:password" json:"-"`
+	UserType          string     `gorm:"column:user_type" json:"userType"`
+	KeycloakSubject   string     `gorm:"column:keycloak_subject" json:"-"`
+	BirthdayMonth     *int       `gorm:"column:birthday_month" json:"-"`
+	BirthdayDay       *int       `gorm:"column:birthday_day" json:"-"`
+	BirthdayYear      *int       `gorm:"column:birthday_year" json:"-"`
+	BirthdayChangedAt *time.Time `gorm:"column:birthday_changed_at" json:"-"`
+}
+
+// IdentityAdmin provisions the identity-provider account used at registration.
+type IdentityAdmin interface {
+	CreateUserWithRealmRole(email, password, name, realmRoleName string) (string, error)
+	DeleteUserBestEffort(userID string)
 }
 
 func (User) TableName() string {

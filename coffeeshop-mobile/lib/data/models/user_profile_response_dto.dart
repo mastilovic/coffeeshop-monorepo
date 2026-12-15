@@ -2,6 +2,7 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'birthday_dto.dart';
 import 'shop_response_dto.dart';
 
 part 'user_profile_response_dto.freezed.dart';
@@ -61,6 +62,8 @@ class UserProfileResponseDto with _$UserProfileResponseDto {
     @JsonKey(fromJson: _limitsFromJson, toJson: _limitsToJson)
     @Default({})
     Map<String, LimitUsageDto> limits,
+    BirthdayDto? birthday,
+    @Default(true) bool birthdayEditable,
   }) = _UserProfileResponseDto;
 
   factory UserProfileResponseDto.fromJson(Map<String, dynamic> json) =>

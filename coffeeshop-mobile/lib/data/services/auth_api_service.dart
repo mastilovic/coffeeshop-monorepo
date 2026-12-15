@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/dio_client.dart';
+import '../models/birthday_dto.dart';
 import '../models/login_request.dart';
 import '../models/register_request.dart';
 import '../models/token_response.dart';
@@ -29,6 +30,7 @@ class AuthApiService {
     required String email,
     required String password,
     required String role,
+    BirthdayDto? birthday,
   }) async {
     await _dioClient.post<Map<String, dynamic>>(
       '/api/v2/auth/register',
@@ -38,6 +40,7 @@ class AuthApiService {
         email: email,
         password: password,
         role: role,
+        birthday: birthday,
       ).toJson(),
     );
   }
@@ -51,8 +54,9 @@ class AuthApiService {
   }
 
   Future<UserProfileResponseDto> getProfile() async {
-    final response =
-        await _dioClient.get<Map<String, dynamic>>('/api/v2/profile');
+    final response = await _dioClient.get<Map<String, dynamic>>(
+      '/api/v2/profile',
+    );
     return UserProfileResponseDto.fromJson(response.data!);
   }
 }

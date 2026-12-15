@@ -144,17 +144,17 @@ func (h *StampHandler) UpsertProgram(w http.ResponseWriter, r *http.Request) {
 }
 
 type enrollResponse struct {
-	CardID           string `json:"cardId"`
-	Serial           string `json:"serial"`
-	StampsCount      int    `json:"stampsCount"`
-	StampsRequired   int    `json:"stampsRequired"`
-	HolderID         string `json:"holderId"`
-	AuthToken        string `json:"authenticationToken"`
-	IssuanceEnabled  bool   `json:"issuanceEnabled"`
-	ApplePassURL     string `json:"applePassUrl,omitempty"`
-	GoogleSaveURL    string `json:"googleSaveUrl,omitempty"`
-	EnrollUnavailable bool  `json:"enrollUnavailable,omitempty"`
-	Message          string `json:"message,omitempty"`
+	CardID            string `json:"cardId"`
+	Serial            string `json:"serial"`
+	StampsCount       int    `json:"stampsCount"`
+	StampsRequired    int    `json:"stampsRequired"`
+	HolderID          string `json:"holderId"`
+	AuthToken         string `json:"authenticationToken"`
+	IssuanceEnabled   bool   `json:"issuanceEnabled"`
+	ApplePassURL      string `json:"applePassUrl,omitempty"`
+	GoogleSaveURL     string `json:"googleSaveUrl,omitempty"`
+	EnrollUnavailable bool   `json:"enrollUnavailable,omitempty"`
+	Message           string `json:"message,omitempty"`
 }
 
 func (h *StampHandler) Enroll(w http.ResponseWriter, r *http.Request) {
@@ -175,6 +175,7 @@ func (h *StampHandler) Enroll(w http.ResponseWriter, r *http.Request) {
 	holder := model.StampHolder{
 		ID:                  holderID,
 		AuthenticationToken: authToken,
+		UserID:              h.optionalUserID(r),
 	}
 
 	serial, err := randomHex(24)
@@ -299,7 +300,7 @@ func (h *StampHandler) enrollFresh(w http.ResponseWriter, r *http.Request, shopI
 		apperror.WriteError(w, apperror.Internal("Failed to create stamp holder"))
 		return
 	}
-	holder := model.StampHolder{ID: holderID, AuthenticationToken: authToken}
+	holder := model.StampHolder{ID: holderID, AuthenticationToken: authToken, UserID: h.optionalUserID(r)}
 	serial, err := randomHex(24)
 	if err != nil {
 		apperror.WriteError(w, apperror.Internal("Failed to create stamp card"))
@@ -535,10 +536,10 @@ func (h *StampHandler) PublicProgramStatus(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]interface{}{
-		"available":      program.Active,
-		"stampsRequired": program.StampsRequired,
-		"active":         program.Active,
-		"enrollUrl":      "/enroll/stamp/" + shopID,
+		"available":       program.Active,
+		"stampsRequired":  program.StampsRequired,
+		"active":          program.Active,
+		"enrollUrl":       "/enroll/stamp/" + shopID,
 		"issuanceEnabled": h.walletCfg.IssuanceEnabled(),
 	})
 }
@@ -603,6 +604,58 @@ func (h *StampHandler) requireStaffUser(w http.ResponseWriter, r *http.Request) 
 		return nil, false
 	}
 	return user, true
+}
+
+func (h *StampHandler) optionalUserID(r *http.Request) *string {
+	user := h.currentUserSvc.GetCurrentUser(r.Context())
+	if user == nil {
+		return nil
+	}
+	id := user.ID
+	return &id
+}
+
+func (h *StampHandler) LinkHolder(w http.ResponseWriter, r *http.Request) {
+	user, err := h.currentUserSvc.RequireCurrentUser(r.Context())
+	if err != nil {
+		apperror.WriteError(w, err)
+		return
+	}
+	var req struct {
+		HolderID  string `json:"holderId"`
+		AuthToken string `json:"authenticationToken"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.HolderID == "" || req.AuthToken == "" {
+		apperror.WriteError(w, apperror.BadRequest("holderId and authenticationToken are required"))
+		return
+	}
+	var holder model.StampHolder
+	err = h.db.WithContext(r.Context()).
+		Where("id = ? AND authentication_token = ?", req.HolderID, req.AuthToken).
+		First(&holder).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		apperror.WriteError(w, apperror.NotFound("Stamp card not found"))
+		return
+	}
+	if err != nil {
+		apperror.WriteError(w, apperror.Internal("Failed to load stamp card"))
+		return
+	}
+	if holder.UserID != nil && *holder.UserID != user.ID {
+		apperror.WriteError(w, apperror.Conflict("Stamp card is linked to another account"))
+		return
+	}
+	if holder.UserID == nil {
+		if err := h.db.WithContext(r.Context()).Model(&holder).Update("user_id", user.ID).Error; err != nil {
+			apperror.WriteError(w, apperror.Internal("Failed to link stamp card"))
+			return
+		}
+	}
+	writeJSON(w, http.StatusOK, map[string]interface{}{
+		"holderId": holder.ID,
+		"userId":   user.ID,
+		"linked":   true,
+	})
 }
 
 func writeJSON(w http.ResponseWriter, status int, payload interface{}) {

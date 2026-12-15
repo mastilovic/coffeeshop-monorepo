@@ -27,6 +27,7 @@ Implemented OpenSpec changes are recorded in `knowledge/features/<change-name>.m
 - [Privacy policy page](knowledge/features/add-privacy-policy.md) — public `/privacy-policy` on web; Profile opens the hosted URL on mobile.
 - [Pin Mobile CI Java 17](knowledge/features/pin-mobile-ci-java.md) — Temurin 17 for Android release APK builds on main.
 - [Wallet loyalty stamp card](knowledge/features/wallet-loyalty-stamp-card.md) — wallet stamp programs, counter stamp/redeem on web and mobile, public enroll without Find.
+- [Customer comeback retention](knowledge/features/customer-comeback-retention.md) — optional birthday, linked stamp regulars, inbox and push, birthday and campaign offers, quiet weekday/daypart analytics.
 
 ## Workflows
 

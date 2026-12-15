@@ -3,14 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/auth/auth_notifier.dart';
+import '../../data/models/birthday_dto.dart';
 import '../../shared/widgets/form_select.dart';
 
 const _roleOptions = ['customer', 'shop_owner'];
 
-const _roleLabels = {
-  'customer': 'Customer',
-  'shop_owner': 'Shop Owner',
-};
+const _roleLabels = {'customer': 'Customer', 'shop_owner': 'Shop Owner'};
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -25,6 +23,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _usernameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _birthdayMonthController = TextEditingController();
+  final _birthdayDayController = TextEditingController();
+  final _birthdayYearController = TextEditingController();
 
   bool _isLoading = false;
   String _selectedRole = 'customer';
@@ -35,7 +36,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     _usernameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _birthdayMonthController.dispose();
+    _birthdayDayController.dispose();
+    _birthdayYearController.dispose();
     super.dispose();
+  }
+
+  BirthdayDto? _optionalBirthday() {
+    final month = int.tryParse(_birthdayMonthController.text.trim());
+    final day = int.tryParse(_birthdayDayController.text.trim());
+    if (month == null || day == null) return null;
+    final year = int.tryParse(_birthdayYearController.text.trim());
+    return BirthdayDto(month: month, day: day, year: year);
   }
 
   Future<void> _handleRegister() async {
@@ -51,6 +63,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         email: _emailController.text.trim(),
         password: _passwordController.text,
         role: _selectedRole,
+        birthday: _optionalBirthday(),
       );
 
       if (mounted) {
@@ -60,9 +73,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Registration failed: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Registration failed: $e')));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -72,9 +85,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Create Account'),
-      ),
+      appBar: AppBar(title: const Text('Create Account')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
@@ -149,6 +160,33 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     }
                     return null;
                   },
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  key: const Key('birthday-month'),
+                  controller: _birthdayMonthController,
+                  decoration: const InputDecoration(
+                    labelText: 'Birthday month (optional)',
+                  ),
+                  keyboardType: TextInputType.number,
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  key: const Key('birthday-day'),
+                  controller: _birthdayDayController,
+                  decoration: const InputDecoration(
+                    labelText: 'Birthday day (optional)',
+                  ),
+                  keyboardType: TextInputType.number,
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  key: const Key('birthday-year'),
+                  controller: _birthdayYearController,
+                  decoration: const InputDecoration(
+                    labelText: 'Birthday year (optional)',
+                  ),
+                  keyboardType: TextInputType.number,
                 ),
                 const SizedBox(height: 16),
                 FormSelect<String>(

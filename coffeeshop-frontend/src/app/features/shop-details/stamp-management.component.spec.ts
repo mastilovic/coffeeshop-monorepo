@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { StampService } from '../../services/stamp.service';
+import { RetentionService } from '../../services/retention.service';
 import { StampManagementComponent } from './stamp-management.component';
 
 describe('StampManagementComponent', () => {
@@ -31,6 +32,10 @@ describe('StampManagementComponent', () => {
         {
           provide: StampService,
           useValue: { getProgram, upsertProgram, stamp, redeem, getActivity, enrollUrlForShop },
+        },
+        {
+          provide: RetentionService,
+          useValue: { redeemOffer: vi.fn(() => of({ status: 'REDEEMED' })) },
         },
       ],
     }).compileComponents();
@@ -96,5 +101,19 @@ describe('StampManagementComponent', () => {
     expect(text).toContain('STAMP');
     expect(text).toContain('REDEEM');
     expect(text).toContain('c1');
+  });
+
+  it('redeems a retention offer and shows an error when it is expired', () => {
+    const retention = TestBed.inject(RetentionService) as unknown as { redeemOffer: ReturnType<typeof vi.fn> };
+    fixture.componentInstance.offerId.set('offer-1');
+    fixture.componentInstance.redeemOffer();
+    fixture.detectChanges();
+    expect(retention.redeemOffer).toHaveBeenCalledWith('shop-1', 'offer-1');
+    expect(fixture.nativeElement.querySelector('[data-testid="offer-message"]')?.textContent).toContain('redeemed');
+
+    retention.redeemOffer.mockReturnValue(throwError(() => ({ error: { message: 'Offer is expired' } })));
+    fixture.componentInstance.redeemOffer();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="offer-error"]')?.textContent).toContain('expired');
   });
 });
