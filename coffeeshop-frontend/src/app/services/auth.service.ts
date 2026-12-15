@@ -56,14 +56,13 @@ export class AuthService {
     email: string,
     password: string,
     role: 'customer' | 'shop_owner',
+    birthday?: { month: number; day: number; year?: number },
   ): Observable<UserResponseDto> {
-    return this.http.post<UserResponseDto>(`${this.authBase}/register`, {
-      name,
-      username,
-      email,
-      password,
-      role,
-    } as RegisterRequest);
+    const body: RegisterRequest = { name, username, email, password, role };
+    if (birthday) {
+      body.birthday = birthday;
+    }
+    return this.http.post<UserResponseDto>(`${this.authBase}/register`, body);
   }
 
   registerAndLogin(
@@ -72,8 +71,9 @@ export class AuthService {
     email: string,
     password: string,
     role: 'customer' | 'shop_owner',
+    birthday?: { month: number; day: number; year?: number },
   ): Observable<TokenResponse> {
-    return this.register(name, username, email, password, role).pipe(
+    return this.register(name, username, email, password, role, birthday).pipe(
       switchMap(() =>
         this.login(email, password).pipe(
           catchError(err => throwError(() => ({ ...err, registrationCompleted: true }))),

@@ -8,7 +8,10 @@ import '../../core/auth/auth_service.dart';
 import '../../core/auth/user_role.dart';
 import '../../core/config/app_config.dart';
 import '../../core/utils/extensions.dart';
+import '../../data/models/birthday_dto.dart';
+import '../../data/services/profile_api_service.dart';
 import '../../data/services/reservation_api_service.dart';
+import '../../data/services/retention_api_service.dart';
 import '../../data/services/review_api_service.dart';
 import '../../data/services/user_api_service.dart';
 import '../billing/billing_screen.dart';
@@ -56,11 +59,27 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   bool _isEditing = false;
   late final TextEditingController _nameController;
   late final TextEditingController _usernameController;
+  late final TextEditingController _birthdayMonthController;
+  late final TextEditingController _birthdayDayController;
+  late final TextEditingController _birthdayYearController;
+  late final TextEditingController _holderController;
+  late final TextEditingController _linkTokenController;
   bool _isSaving = false;
+  String? _linkMessage;
+  String? _profileError;
 
   Future<void> _openPrivacyPolicy() async {
     final uri = Uri.parse(AppConfig.privacyPolicyUrl);
-    final opener = widget.openUrl ??
+    final opener =
+        widget.openUrl ??
+        (url) => launchUrl(url, mode: LaunchMode.externalApplication);
+    await opener(uri);
+  }
+
+  Future<void> _openTermsOfService() async {
+    final uri = Uri.parse(AppConfig.termsOfServiceUrl);
+    final opener =
+        widget.openUrl ??
         (url) => launchUrl(url, mode: LaunchMode.externalApplication);
     await opener(uri);
   }
@@ -70,12 +89,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     super.initState();
     _nameController = TextEditingController();
     _usernameController = TextEditingController();
+    _birthdayMonthController = TextEditingController();
+    _birthdayDayController = TextEditingController();
+    _birthdayYearController = TextEditingController();
+    _holderController = TextEditingController();
+    _linkTokenController = TextEditingController();
   }
 
   @override
   void dispose() {
     _nameController.dispose();
     _usernameController.dispose();
+    _birthdayMonthController.dispose();
+    _birthdayDayController.dispose();
+    _birthdayYearController.dispose();
+    _holderController.dispose();
+    _linkTokenController.dispose();
     super.dispose();
   }
 
@@ -84,6 +113,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     if (user != null) {
       _nameController.text = user.name;
       _usernameController.text = user.username;
+      _birthdayMonthController.text = user.birthday?.month.toString() ?? '';
+      _birthdayDayController.text = user.birthday?.day.toString() ?? '';
+      _birthdayYearController.text = user.birthday?.year?.toString() ?? '';
     }
   }
 
@@ -99,22 +131,53 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         'email': user.email,
       });
 
+      final month = int.tryParse(_birthdayMonthController.text.trim());
+      final day = int.tryParse(_birthdayDayController.text.trim());
+      if (user.birthdayEditable && month != null && day != null) {
+        final year = int.tryParse(_birthdayYearController.text.trim());
+        await ref.read(profileApiServiceProvider).updateProfile({
+          'name': _nameController.text.trim(),
+          'birthday': BirthdayDto(month: month, day: day, year: year).toJson(),
+        });
+      }
+
       await ref.read(authNotifierProvider.notifier).refreshProfile();
 
       if (mounted) {
-        setState(() => _isEditing = false);
+        setState(() {
+          _isEditing = false;
+          _profileError = null;
+        });
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(const SnackBar(content: Text('Profile updated')));
       }
     } catch (e) {
       if (mounted) {
+        setState(() => _profileError = '$e'.replaceFirst('Exception: ', ''));
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text('Failed to update profile: $e')));
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  Future<void> _linkCard() async {
+    setState(() => _linkMessage = null);
+    try {
+      await ref
+          .read(retentionApiServiceProvider)
+          .linkCard(
+            holderId: _holderController.text.trim(),
+            authenticationToken: _linkTokenController.text.trim(),
+          );
+      if (mounted) setState(() => _linkMessage = 'Card linked');
+    } catch (e) {
+      if (mounted) {
+        setState(() => _linkMessage = '$e'.replaceFirst('Exception: ', ''));
+      }
     }
   }
 
@@ -186,6 +249,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                   const SizedBox(height: 16),
                   OutlinedButton.icon(
+                    onPressed: _openTermsOfService,
+                    icon: const Icon(Icons.description_outlined),
+                    label: const Text('Terms of Service'),
+                  ),
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
                     onPressed: () async {
                       await ref.read(authNotifierProvider.notifier).logout();
                     },
@@ -219,6 +288,46 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             prefixIcon: Icon(Icons.alternate_email),
           ),
         ),
+        const SizedBox(height: 24),
+        TextField(
+          key: const Key('profile-birthday-month'),
+          controller: _birthdayMonthController,
+          enabled:
+              ref.read(authNotifierProvider).user?.birthdayEditable ?? true,
+          decoration: const InputDecoration(labelText: 'Birthday month'),
+          keyboardType: TextInputType.number,
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          key: const Key('profile-birthday-day'),
+          controller: _birthdayDayController,
+          enabled:
+              ref.read(authNotifierProvider).user?.birthdayEditable ?? true,
+          decoration: const InputDecoration(labelText: 'Birthday day'),
+          keyboardType: TextInputType.number,
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          key: const Key('profile-birthday-year'),
+          controller: _birthdayYearController,
+          enabled:
+              ref.read(authNotifierProvider).user?.birthdayEditable ?? true,
+          decoration: const InputDecoration(labelText: 'Birthday year'),
+          keyboardType: TextInputType.number,
+        ),
+        if (!(ref.read(authNotifierProvider).user?.birthdayEditable ?? true))
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Text(
+              'Birthday can be changed once per year',
+              key: Key('birthday-cooldown'),
+            ),
+          ),
+        if (_profileError != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(_profileError!, key: const Key('birthday-error')),
+          ),
         const SizedBox(height: 24),
         SizedBox(
           width: double.infinity,
@@ -259,6 +368,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
         ),
         const SizedBox(height: 8),
+        Text(
+          user.birthday == null
+              ? 'Birthday: Not set'
+              : 'Birthday: ${user.birthday!.month}/${user.birthday!.day}',
+          key: const Key('birthday-display'),
+        ),
+        if (!user.birthdayEditable)
+          const Text(
+            'Birthday can be changed once per year',
+            key: Key('birthday-cooldown'),
+          ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
@@ -301,6 +421,28 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ),
         ),
+        const SizedBox(height: 16),
+        TextField(
+          key: const Key('link-holder-id'),
+          controller: _holderController,
+          decoration: const InputDecoration(labelText: 'Card holder id'),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          key: const Key('link-auth-token'),
+          controller: _linkTokenController,
+          decoration: const InputDecoration(
+            labelText: 'Card authentication token',
+          ),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton(
+          key: const Key('link-card-submit'),
+          onPressed: _linkCard,
+          child: const Text('Link card'),
+        ),
+        if (_linkMessage != null)
+          Text(_linkMessage!, key: const Key('link-card-message')),
       ],
     );
   }

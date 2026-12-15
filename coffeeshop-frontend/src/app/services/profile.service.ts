@@ -2,7 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, catchError, tap, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { UserProfileResponseDto } from '../models/user.model';
+import { UserProfileResponseDto, BirthdayDto } from '../models/user.model';
 
 @Injectable({ providedIn: 'root' })
 export class ProfileService {
@@ -25,5 +25,12 @@ export class ProfileService {
 
   clearProfile(): void {
     this.currentUser.set(null);
+  }
+
+  updateProfile(body: { name?: string; birthday?: BirthdayDto | null }): Observable<UserProfileResponseDto> {
+    const url = `${environment.apiUrl}/api/v2/profile`;
+    return this.http.patch<UserProfileResponseDto>(url, body).pipe(
+      tap(user => this.currentUser.set(user)),
+    );
   }
 }

@@ -17,8 +17,11 @@ import (
 	"github.com/mastilovic/coffeeshop-go/internal/database"
 	"github.com/mastilovic/coffeeshop-go/internal/handler"
 	"github.com/mastilovic/coffeeshop-go/internal/middleware"
+	"github.com/mastilovic/coffeeshop-go/internal/notification"
 	"github.com/mastilovic/coffeeshop-go/internal/repository"
+	"github.com/mastilovic/coffeeshop-go/internal/retention"
 	"github.com/mastilovic/coffeeshop-go/internal/subscription"
+	"github.com/mastilovic/coffeeshop-go/internal/wallet"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -59,6 +62,9 @@ func main() {
 	}
 
 	r := setupRouter(db, cfg)
+	appCtx, appCancel := context.WithCancel(context.Background())
+	defer appCancel()
+	startBirthdayScheduler(appCtx, db, cfg)
 
 	srv := &http.Server{
 		Addr:         fmt.Sprintf(":%d", cfg.Port),
@@ -79,6 +85,7 @@ func main() {
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 	<-quit
+	appCancel()
 
 	slog.Info("shutting down server")
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -114,7 +121,24 @@ func connectDB(dsn string) (*gorm.DB, error) {
 	return nil, fmt.Errorf("failed to connect after retries: %w", err)
 }
 
+type routerOverrides struct {
+	identity auth.IdentityAdmin
+}
+
 func setupRouter(db *gorm.DB, cfgs ...config.Config) *chi.Mux {
+	return buildRouter(db, routerOverrides{}, cfgs...)
+}
+
+func setupRouterWithIdentity(db *gorm.DB, identity auth.IdentityAdmin, cfgs ...config.Config) *chi.Mux {
+	return buildRouter(db, routerOverrides{identity: identity}, cfgs...)
+}
+
+func startBirthdayScheduler(ctx context.Context, db *gorm.DB, cfg config.Config) {
+	notes := notification.NewService(db, notification.NewPushSender(cfg.FCMProjectID, cfg.FCMServiceAccountJSON))
+	retention.NewService(db, notes).StartScheduler(ctx)
+}
+
+func buildRouter(db *gorm.DB, overrides routerOverrides, cfgs ...config.Config) *chi.Mux {
 	r := chi.NewRouter()
 
 	var resolvedCfg config.Config
@@ -153,10 +177,13 @@ func setupRouter(db *gorm.DB, cfgs ...config.Config) *chi.Mux {
 	jwtMw := middleware.NewJWTMiddleware(jwtIssuer)
 
 	tokenClient := auth.NewKeycloakTokenClient(resolvedCfg)
-	adminClient := auth.NewKeycloakAdminClient(resolvedCfg)
+	var identity auth.IdentityAdmin = auth.NewKeycloakAdminClient(resolvedCfg)
+	if overrides.identity != nil {
+		identity = overrides.identity
+	}
 	currentUserSvc := auth.NewCurrentUserService(db)
 	shopAuthorizer := auth.NewShopAuthorizer(db, currentUserSvc)
-	authHandler := handler.NewAuthHandler(tokenClient, adminClient, db)
+	authHandler := handler.NewAuthHandler(tokenClient, identity, db)
 	subRepo := repository.NewSubscriptionRepository(db)
 	entitlementSvc := subscription.NewEntitlementService(db, subRepo)
 	pricingSvc := subscription.NewPricingService(subRepo)
@@ -173,6 +200,7 @@ func setupRouter(db *gorm.DB, cfgs ...config.Config) *chi.Mux {
 		v2.Post("/auth/logout", authHandler.Logout)
 
 		v2.Get("/profile", profileHandler.GetProfile)
+		v2.Patch("/profile", profileHandler.UpdateProfile)
 
 		v2.Get("/subscription/catalog", subscriptionHandler.GetCatalog)
 		v2.Post("/subscription/quote", subscriptionHandler.Quote)
@@ -293,8 +321,43 @@ func setupRouter(db *gorm.DB, cfgs ...config.Config) *chi.Mux {
 		dashboardHandler := handler.NewDashboardHandler(db, currentUserSvc, shopAuthorizer, entitlementSvc)
 		v2.Get("/dashboard/activity", dashboardHandler.GetActivity)
 		v2.Get("/dashboard/analytics", dashboardHandler.GetAnalytics)
+
+		passUpdater := wallet.NewAsyncUpdater(nil)
+		stampHandler := handler.NewStampHandler(db, currentUserSvc, shopAuthorizer, entitlementSvc, resolvedCfg.Wallet(), passUpdater)
+		v2.Get("/shop/{shopId}/stamp-program", stampHandler.GetProgram)
+		v2.Put("/shop/{shopId}/stamp-program", stampHandler.UpsertProgram)
+		v2.Post("/shop/{shopId}/stamp/resolve", stampHandler.Resolve)
+		v2.Post("/shop/{shopId}/stamp/stamp", stampHandler.Stamp)
+		v2.Post("/shop/{shopId}/stamp/redeem", stampHandler.Redeem)
+		v2.Get("/shop/{shopId}/stamp/activity", stampHandler.ListActivity)
+		v2.Get("/shop/{shopId}/stamp/cards", stampHandler.ListCards)
+		v2.Get("/public/shops/{shopId}/stamp-program", stampHandler.PublicProgramStatus)
+		v2.Post("/public/shops/{shopId}/stamp/enroll", stampHandler.ReEnrollOrGet)
+		v2.Get("/public/shops/{shopId}/stamp/pass/{serial}", stampHandler.DownloadApplePass)
+		v2.Get("/public/shops/{shopId}/stamp/google-save/{serial}", stampHandler.GoogleSave)
+		v2.Post("/wallet/apple/v1/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}/{serialNumber}", stampHandler.AppleRegisterDevice)
+		v2.Delete("/wallet/apple/v1/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}/{serialNumber}", stampHandler.AppleUnregisterDevice)
+		v2.Get("/wallet/apple/v1/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}", stampHandler.AppleGetUpdatedSerials)
+		v2.Get("/wallet/apple/v1/passes/{passTypeIdentifier}/{serialNumber}", stampHandler.AppleGetLatestPass)
+
+		pushSender := notification.NewPushSender(resolvedCfg.FCMProjectID, resolvedCfg.FCMServiceAccountJSON)
+		notificationSvc := notification.NewService(db, pushSender)
+		notificationHandler := handler.NewNotificationHandler(currentUserSvc, notificationSvc)
+		v2.Get("/notifications", notificationHandler.List)
+		v2.Get("/notifications/unread-count", notificationHandler.UnreadCount)
+		v2.Post("/notifications/read-all", notificationHandler.MarkAllRead)
+		v2.Post("/notifications/{id}/read", notificationHandler.MarkRead)
+		v2.Post("/notifications/devices", notificationHandler.RegisterDevice)
+		v2.Delete("/notifications/devices/{deviceId}", notificationHandler.UnregisterDevice)
+
+		retentionSvc := retention.NewService(db, notificationSvc)
+		retentionHandler := handler.NewRetentionHandler(currentUserSvc, shopAuthorizer, entitlementSvc, retentionSvc)
+		v2.Post("/retention/birthday-run", retentionHandler.RunBirthdayJob)
+		v2.Get("/retention/offers", retentionHandler.ListMine)
+		v2.Post("/shop/{shopId}/retention/campaigns", retentionHandler.SendCampaign)
+		v2.Post("/shop/{shopId}/retention/offers/{offerId}/redeem", retentionHandler.Redeem)
+		v2.Post("/stamp/link", stampHandler.LinkHolder)
 	})
 
 	return r
 }
-

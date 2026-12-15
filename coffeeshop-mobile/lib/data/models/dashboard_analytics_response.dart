@@ -30,6 +30,7 @@ class DashboardAnalyticsAggregate with _$DashboardAnalyticsAggregate {
     @Default(0) int employeeCount,
     @Default(0) int tableCount,
     @Default(0) int menuCount,
+    QuietPeriodSummary? quietPeriods,
   }) = _DashboardAnalyticsAggregate;
 
   factory DashboardAnalyticsAggregate.fromJson(Map<String, dynamic> json) =>
@@ -52,8 +53,35 @@ class DashboardShopAnalytics with _$DashboardShopAnalytics {
     @Default(0) int employeeCount,
     @Default(0) int tableCount,
     @Default(0) int menuCount,
+    QuietPeriodSummary? quietPeriods,
   }) = _DashboardShopAnalytics;
 
   factory DashboardShopAnalytics.fromJson(Map<String, dynamic> json) =>
       _$DashboardShopAnalyticsFromJson(json);
+}
+
+@freezed
+class QuietSlot with _$QuietSlot {
+  const factory QuietSlot({
+    required String weekday,
+    required String daypart,
+    @Default(0) int count,
+  }) = _QuietSlot;
+
+  factory QuietSlot.fromJson(Map<String, dynamic> json) =>
+      _$QuietSlotFromJson(json);
+}
+
+@freezed
+class QuietPeriodSummary with _$QuietPeriodSummary {
+  const factory QuietPeriodSummary({
+    @Default(28) int windowDays,
+    @Default(0) int totalEvents,
+    @Default(true) bool insufficientData,
+    @Default([]) List<QuietSlot> slots,
+    @Default([]) List<QuietSlot> quietest,
+  }) = _QuietPeriodSummary;
+
+  factory QuietPeriodSummary.fromJson(Map<String, dynamic> json) =>
+      _$QuietPeriodSummaryFromJson(json);
 }

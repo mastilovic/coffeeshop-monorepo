@@ -37,6 +37,7 @@ import { CommunityService } from '../../services/community.service';
 import { StarRatingComponent } from '../../shared/star-rating/star-rating.component';
 import { EmployeeManagementComponent } from '../dashboard/employee-management.component';
 import { LoyaltyManagementComponent } from './loyalty-management.component';
+import { StampManagementComponent } from './stamp-management.component';
 import { ShopOverviewComponent } from './shop-overview.component';
 import { LoyaltyPlanResponseDto } from '../../models/loyalty-plan.model';
 import { ShopEmployeeService } from '../../services/shop-employee.service';
@@ -57,7 +58,7 @@ import {
   normalizeDateTimeLocal,
 } from '../../utils/event-form.utils';
 
-type Tab = 'overview' | 'users' | 'menu' | 'tables' | 'reservations' | 'events' | 'reviews' | 'employees' | 'loyalty';
+type Tab = 'overview' | 'users' | 'menu' | 'tables' | 'reservations' | 'events' | 'reviews' | 'employees' | 'loyalty' | 'stamps';
 type ReservationSubTab = 'pending' | 'approved' | 'denied';
 
 @Component({
@@ -72,6 +73,7 @@ type ReservationSubTab = 'pending' | 'approved' | 'denied';
     DateTimePickerComponent,
     EmployeeManagementComponent,
     LoyaltyManagementComponent,
+    StampManagementComponent,
     ShopOverviewComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -714,6 +716,10 @@ type ReservationSubTab = 'pending' | 'approved' | 'denied';
             (loyaltyPlanChange)="onLoyaltyPlanChange($event)"
           />
         }
+
+        @if (activeTab() === 'stamps') {
+          <app-stamp-management [shopId]="shop()!.id" />
+        }
       }
     </div>
   `,
@@ -892,6 +898,9 @@ export class ShopDetailsComponent implements OnInit {
     if (!this.showLoyaltyTab()) {
       tabs = tabs.filter(t => t.key !== 'loyalty');
     }
+    if (!this.canManageShopContent()) {
+      tabs = tabs.filter(t => t.key !== 'stamps');
+    }
     return tabs;
   });
 
@@ -1036,6 +1045,7 @@ export class ShopDetailsComponent implements OnInit {
     { key: 'events', label: 'Events' },
     { key: 'reviews', label: 'Reviews' },
     { key: 'loyalty', label: 'Loyalty' },
+    { key: 'stamps', label: 'Stamps' },
     { key: 'employees', label: 'Employees' },
   ];
 

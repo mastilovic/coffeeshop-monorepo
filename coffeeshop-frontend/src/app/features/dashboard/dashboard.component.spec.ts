@@ -7,6 +7,7 @@ import { DashboardService } from '../../services/dashboard.service';
 import { AuthService } from '../../services/auth.service';
 import { ProfileService } from '../../services/profile.service';
 import { SubscriptionService } from '../../services/subscription.service';
+import { RetentionService } from '../../services/retention.service';
 import { UserProfileResponseDto } from '../../models/user.model';
 import { DashboardActivityResponse, DashboardAnalyticsResponse } from '../../models/dashboard.model';
 
@@ -111,6 +112,10 @@ describe('DashboardComponent', () => {
             canUseFeature: canUseFeatureMock,
           },
         },
+        {
+          provide: RetentionService,
+          useValue: { sendCampaign: vi.fn(() => of({ campaignId: 'c1', notifiedUsers: 2, offersCreated: 0 })) },
+        },
       ],
     }).compileComponents();
 
@@ -213,6 +218,10 @@ describe('DashboardComponent', () => {
             canUseFeature: canUseFeatureMock,
           },
         },
+        {
+          provide: RetentionService,
+          useValue: { sendCampaign: vi.fn(() => of({ campaignId: 'c1', notifiedUsers: 0, offersCreated: 0 })) },
+        },
       ],
     }).compileComponents();
 
@@ -221,5 +230,36 @@ describe('DashboardComponent', () => {
 
     expect(fixture.nativeElement.textContent).not.toContain('Pro Analytics');
     expect(customerAnalyticsMock).not.toHaveBeenCalled();
+  });
+
+  it('shows quiet Tuesday morning and campaign entitlement state', () => {
+    analyticsResponse.shops[0].quietPeriods = {
+      windowDays: 28,
+      totalEvents: 25,
+      insufficientData: false,
+      slots: [],
+      quietest: [{ weekday: 'Tuesday', daypart: 'morning', count: 1 }],
+    };
+    getAnalyticsMock.mockReturnValue(of(analyticsResponse));
+    fixture = TestBed.createComponent(DashboardComponent);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="quiet-slot"]').textContent).toContain('Tuesday morning');
+    expect(fixture.nativeElement.querySelector('[data-testid="campaign-upgrade"]')).toBeTruthy();
+  });
+
+  it('sends a campaign when stamp loyalty is enabled', () => {
+    canUseFeatureMock.mockImplementation((feature: string) => feature === 'analytics' || feature === 'stamp_loyalty');
+    fixture = TestBed.createComponent(DashboardComponent);
+    fixture.detectChanges();
+    const shop = fixture.nativeElement.querySelector('[data-testid="campaign-shop"]') as HTMLInputElement;
+    const message = fixture.nativeElement.querySelector('[data-testid="campaign-message"]') as HTMLInputElement;
+    shop.value = 'shop-1';
+    shop.dispatchEvent(new Event('input'));
+    message.value = 'Pasta night. Tonight only.';
+    message.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('[data-testid="campaign-send"]') as HTMLButtonElement).click();
+    const retention = TestBed.inject(RetentionService) as unknown as { sendCampaign: ReturnType<typeof vi.fn> };
+    expect(retention.sendCampaign).toHaveBeenCalledWith('shop-1', { message: 'Pasta night. Tonight only.' });
   });
 });

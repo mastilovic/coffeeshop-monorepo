@@ -14,6 +14,9 @@ _$RegisterRequestImpl _$$RegisterRequestImplFromJson(
   email: json['email'] as String,
   password: json['password'] as String,
   role: json['role'] as String,
+  birthday: json['birthday'] == null
+      ? null
+      : BirthdayDto.fromJson(json['birthday'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$$RegisterRequestImplToJson(
@@ -24,4 +27,5 @@ Map<String, dynamic> _$$RegisterRequestImplToJson(
   'email': instance.email,
   'password': instance.password,
   'role': instance.role,
+  if (instance.birthday case final value?) 'birthday': value,
 };

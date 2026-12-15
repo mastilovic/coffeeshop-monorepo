@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/models/birthday_dto.dart';
 import 'auth_service.dart';
 
 final authNotifierProvider = StateNotifierProvider<AuthNotifier, AuthState>((
@@ -39,6 +40,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required String email,
     required String password,
     required String role,
+    BirthdayDto? birthday,
   }) async {
     await _authService.register(
       name: name,
@@ -46,6 +48,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       email: email,
       password: password,
       role: role,
+      birthday: birthday,
     );
   }
 

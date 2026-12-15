@@ -1,10 +1,12 @@
 import { Component, inject, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { DashboardService } from '../../services/dashboard.service';
 import { AuthService } from '../../services/auth.service';
 import { ProfileService } from '../../services/profile.service';
 import { SubscriptionService } from '../../services/subscription.service';
+import { RetentionService } from '../../services/retention.service';
 import {
   DashboardActivityItem,
   DashboardAggregate,
@@ -18,7 +20,7 @@ import {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink, DecimalPipe],
+  imports: [RouterLink, DecimalPipe, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -160,8 +162,41 @@ import {
                   </div>
                 </div>
               }
+
+              <div data-testid="quiet-periods">
+                @for (shop of analytics()!.shops; track shop.shopId) {
+                  @if (shop.quietPeriods?.insufficientData) {
+                    <p data-testid="quiet-insufficient">Not enough stamp activity for {{ shop.shopName }} yet.</p>
+                  } @else if (shop.quietPeriods) {
+                    @for (slot of shop.quietPeriods.quietest; track slot.weekday + slot.daypart) {
+                      <p data-testid="quiet-slot">{{ slot.weekday }} {{ slot.daypart }}</p>
+                    }
+                  }
+                }
+              </div>
             }
           </section>
+
+          @if (isShopOwner()) {
+            <section class="analytics-section" data-testid="campaign-compose" aria-labelledby="campaign-heading">
+              <h2 id="campaign-heading" class="section-title">Message regulars</h2>
+              @if (!canSendCampaign()) {
+                <p data-testid="campaign-upgrade">Stamp loyalty is required to message regulars.</p>
+              } @else {
+                <form (ngSubmit)="sendCampaign()">
+                  <input class="form-input" data-testid="campaign-shop" [value]="campaignShopId()" (input)="campaignShopId.set($any($event.target).value)" placeholder="Shop id" />
+                  <input class="form-input" data-testid="campaign-message" [value]="campaignMessage()" (input)="campaignMessage.set($any($event.target).value)" placeholder="Pasta night. Tonight only." />
+                  <button type="submit" class="btn btn-primary" data-testid="campaign-send">Send</button>
+                </form>
+                @if (campaignError()) {
+                  <p class="analytics-error" data-testid="campaign-error">{{ campaignError() }}</p>
+                }
+                @if (campaignSent()) {
+                  <p data-testid="campaign-sent">Sent to {{ campaignSent() }} regulars.</p>
+                }
+              }
+            </section>
+          }
         }
 
         <div class="dashboard-layout">
@@ -845,6 +880,13 @@ export class DashboardComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly profileService = inject(ProfileService);
   private readonly subscriptionService = inject(SubscriptionService);
+  private readonly retentionService = inject(RetentionService);
+
+  readonly canSendCampaign = computed(() => this.subscriptionService.canUseFeature('stamp_loyalty'));
+  readonly campaignShopId = signal('');
+  readonly campaignMessage = signal('');
+  readonly campaignError = signal('');
+  readonly campaignSent = signal<number | null>(null);
 
   readonly isCustomer = computed(() => this.authService.realmRoles().includes('customer'));
 
@@ -875,6 +917,17 @@ export class DashboardComponent implements OnInit {
     reviewsWritten: 0,
   });
   readonly notifications = signal<DashboardNotification[]>([]);
+
+  sendCampaign(): void {
+    this.campaignError.set('');
+    this.campaignSent.set(null);
+    this.retentionService.sendCampaign(this.campaignShopId(), { message: this.campaignMessage() }).subscribe({
+      next: (result) => this.campaignSent.set(result.notifiedUsers),
+      error: (err) => {
+        this.campaignError.set(err.error?.message ?? 'Campaign could not be sent.');
+      },
+    });
+  }
 
   notificationLink(link: string): { commands: string[]; queryParams: Record<string, string> } {
     const [path, query = ''] = link.split('?');

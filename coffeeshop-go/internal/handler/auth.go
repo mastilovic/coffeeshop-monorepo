@@ -5,10 +5,12 @@ import (
 	"encoding/json"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/mastilovic/coffeeshop-go/internal/apperror"
 	"github.com/mastilovic/coffeeshop-go/internal/auth"
+	"github.com/mastilovic/coffeeshop-go/internal/birthday"
 	"gorm.io/gorm"
 )
 
@@ -18,11 +20,11 @@ func base64Decode(s string) ([]byte, error) {
 
 type AuthHandler struct {
 	tokenClient *auth.KeycloakTokenClient
-	adminClient *auth.KeycloakAdminClient
+	adminClient auth.IdentityAdmin
 	db          *gorm.DB
 }
 
-func NewAuthHandler(tokenClient *auth.KeycloakTokenClient, adminClient *auth.KeycloakAdminClient, db *gorm.DB) *AuthHandler {
+func NewAuthHandler(tokenClient *auth.KeycloakTokenClient, adminClient auth.IdentityAdmin, db *gorm.DB) *AuthHandler {
 	return &AuthHandler{
 		tokenClient: tokenClient,
 		adminClient: adminClient,
@@ -44,11 +46,12 @@ type logoutRequest struct {
 }
 
 type registerRequest struct {
-	Name     string `json:"name"`
-	Username string `json:"username"`
-	Email    string `json:"email"`
-	Password string `json:"password"`
-	Role     string `json:"role"`
+	Name     string         `json:"name"`
+	Username string         `json:"username"`
+	Email    string         `json:"email"`
+	Password string         `json:"password"`
+	Role     string         `json:"role"`
+	Birthday *birthday.Date `json:"birthday"`
 }
 
 func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
@@ -122,6 +125,13 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if req.Birthday != nil {
+		if err := birthday.Validate(*req.Birthday); err != nil {
+			apperror.WriteError(w, apperror.Validation("Invalid birthday"))
+			return
+		}
+	}
+
 	var emailCount int64
 	h.db.Table("users").Where("LOWER(email) = LOWER(?)", req.Email).Count(&emailCount)
 	if emailCount > 0 {
@@ -158,6 +168,15 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		Email:           req.Email,
 		UserType:        userType,
 		KeycloakSubject: keycloakUserID,
+	}
+	if req.Birthday != nil {
+		month := req.Birthday.Month
+		day := req.Birthday.Day
+		changed := time.Now().UTC()
+		user.BirthdayMonth = &month
+		user.BirthdayDay = &day
+		user.BirthdayYear = req.Birthday.Year
+		user.BirthdayChangedAt = &changed
 	}
 
 	if result := h.db.Create(&user); result.Error != nil {

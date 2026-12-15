@@ -5,10 +5,13 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strings"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/mastilovic/coffeeshop-go/internal/apperror"
 	"github.com/mastilovic/coffeeshop-go/internal/auth"
+	"github.com/mastilovic/coffeeshop-go/internal/birthday"
 	"github.com/mastilovic/coffeeshop-go/internal/middleware"
 	"github.com/mastilovic/coffeeshop-go/internal/model"
 	"github.com/mastilovic/coffeeshop-go/internal/repository"
@@ -41,18 +44,20 @@ func NewProfileHandler(
 }
 
 type profileResponse struct {
-	ID             string                  `json:"id"`
-	Name           string                  `json:"name"`
-	Username       string                  `json:"username"`
-	Email          string                  `json:"email"`
-	UserType       string                  `json:"userType"`
-	Roles          []model.Role            `json:"roles"`
-	FavouriteShops []shopSummary           `json:"favouriteShops"`
-	Reviews        []profileReviewResponse `json:"reviews"`
-	Reservations   []reservationResponse   `json:"reservations"`
-	Subscription   *subscriptionSummary    `json:"subscription,omitempty"`
-	Entitlements   map[string]bool         `json:"entitlements,omitempty"`
-	Limits         map[string]limitUsage    `json:"limits,omitempty"`
+	ID               string                  `json:"id"`
+	Name             string                  `json:"name"`
+	Username         string                  `json:"username"`
+	Email            string                  `json:"email"`
+	UserType         string                  `json:"userType"`
+	Roles            []model.Role            `json:"roles"`
+	FavouriteShops   []shopSummary           `json:"favouriteShops"`
+	Reviews          []profileReviewResponse `json:"reviews"`
+	Reservations     []reservationResponse   `json:"reservations"`
+	Subscription     *subscriptionSummary    `json:"subscription,omitempty"`
+	Entitlements     map[string]bool         `json:"entitlements,omitempty"`
+	Limits           map[string]limitUsage   `json:"limits,omitempty"`
+	Birthday         *birthdayDTO            `json:"birthday"`
+	BirthdayEditable bool                    `json:"birthdayEditable"`
 }
 
 type subscriptionSummary struct {
@@ -123,15 +128,17 @@ func (h *ProfileHandler) GetProfile(w http.ResponseWriter, r *http.Request) {
 	}
 
 	resp := profileResponse{
-		ID:             user.ID,
-		Name:           user.Name,
-		Username:       user.Username,
-		Email:          user.Email,
-		UserType:       auth.NormalizeUserType(user.UserType),
-		Roles:          roles,
-		FavouriteShops: favouriteShops,
-		Reviews:        reviews,
-		Reservations:   reservations,
+		ID:               user.ID,
+		Name:             user.Name,
+		Username:         user.Username,
+		Email:            user.Email,
+		UserType:         auth.NormalizeUserType(user.UserType),
+		Roles:            roles,
+		FavouriteShops:   favouriteShops,
+		Reviews:          reviews,
+		Reservations:     reservations,
+		Birthday:         birthdayFromUser(user),
+		BirthdayEditable: birthday.Editable(user.BirthdayChangedAt, time.Now().UTC()),
 	}
 
 	if auth.NormalizeUserType(user.UserType) == "SHOP_OWNER" {
@@ -168,6 +175,96 @@ func (h *ProfileHandler) GetProfile(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(resp)
+}
+
+type birthdayDTO struct {
+	Month int  `json:"month"`
+	Day   int  `json:"day"`
+	Year  *int `json:"year,omitempty"`
+}
+
+func birthdayFromUser(user *auth.User) *birthdayDTO {
+	if user.BirthdayMonth == nil || user.BirthdayDay == nil {
+		return nil
+	}
+	return &birthdayDTO{Month: *user.BirthdayMonth, Day: *user.BirthdayDay, Year: user.BirthdayYear}
+}
+
+func (h *ProfileHandler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
+	user, err := h.currentUser.RequireCurrentUser(r.Context())
+	if err != nil {
+		apperror.WriteError(w, err)
+		return
+	}
+
+	var raw map[string]json.RawMessage
+	if err := json.NewDecoder(r.Body).Decode(&raw); err != nil {
+		apperror.WriteError(w, apperror.BadRequest("Invalid request body"))
+		return
+	}
+
+	updates := map[string]interface{}{}
+	if nameRaw, ok := raw["name"]; ok {
+		var name string
+		if err := json.Unmarshal(nameRaw, &name); err != nil || strings.TrimSpace(name) == "" {
+			apperror.WriteError(w, apperror.Validation("Name is required"))
+			return
+		}
+		updates["name"] = strings.TrimSpace(name)
+	}
+
+	if birthdayRaw, ok := raw["birthday"]; ok {
+		if err := h.applyBirthdayUpdate(user, birthdayRaw, updates); err != nil {
+			apperror.WriteError(w, err)
+			return
+		}
+	}
+
+	if len(updates) > 0 {
+		if err := h.db.WithContext(r.Context()).Model(&auth.User{}).Where("id = ?", user.ID).Updates(updates).Error; err != nil {
+			apperror.WriteError(w, apperror.Internal("Failed to update profile"))
+			return
+		}
+	}
+
+	h.GetProfile(w, r)
+}
+
+func (h *ProfileHandler) applyBirthdayUpdate(user *auth.User, raw json.RawMessage, updates map[string]interface{}) error {
+	now := time.Now().UTC()
+	if string(raw) == "null" {
+		if user.BirthdayMonth == nil && user.BirthdayDay == nil {
+			return nil
+		}
+		if !birthday.Editable(user.BirthdayChangedAt, now) {
+			return apperror.Conflict("Birthday can be changed once per year")
+		}
+		updates["birthday_month"] = nil
+		updates["birthday_day"] = nil
+		updates["birthday_year"] = nil
+		updates["birthday_changed_at"] = now
+		return nil
+	}
+
+	var next birthday.Date
+	if err := json.Unmarshal(raw, &next); err != nil {
+		return apperror.Validation("Invalid birthday")
+	}
+	if err := birthday.Validate(next); err != nil {
+		return apperror.Validation("Invalid birthday")
+	}
+	current := birthdayFromUser(user)
+	if current != nil && birthday.Same(&birthday.Date{Month: current.Month, Day: current.Day, Year: current.Year}, &next) {
+		return nil
+	}
+	if !birthday.Editable(user.BirthdayChangedAt, now) {
+		return apperror.Conflict("Birthday can be changed once per year")
+	}
+	updates["birthday_month"] = next.Month
+	updates["birthday_day"] = next.Day
+	updates["birthday_year"] = next.Year
+	updates["birthday_changed_at"] = now
+	return nil
 }
 
 func isAdminFromContext(ctx context.Context) bool {

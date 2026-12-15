@@ -26,7 +26,7 @@ class FakeAuthService implements AuthService {
 
 class TestAuthNotifier extends AuthNotifier {
   TestAuthNotifier(AuthState initialState)
-      : super(authService: FakeAuthService()) {
+    : super(authService: FakeAuthService()) {
     state = initialState;
   }
 }
@@ -62,10 +62,7 @@ void main() {
         overrides: [
           authNotifierProvider.overrideWith(
             (ref) => TestAuthNotifier(
-              const AuthState(
-                status: AuthStatus.authenticated,
-                user: user,
-              ),
+              const AuthState(status: AuthStatus.authenticated, user: user),
             ),
           ),
           reservationApiServiceProvider.overrideWithValue(reservationApi),
@@ -83,6 +80,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Privacy Policy'));
     await tester.tap(find.text('Privacy Policy'));
     await tester.pumpAndSettle();
 

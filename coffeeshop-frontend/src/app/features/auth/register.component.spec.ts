@@ -32,4 +32,49 @@ describe('RegisterComponent brand', () => {
     expect(link).toBeTruthy();
     expect(link!.textContent?.toLowerCase()).toContain('privacy');
   });
+
+  it('links to the terms of service', () => {
+    const link = fixture.nativeElement.querySelector('a[href="/terms-of-service"]') as HTMLAnchorElement | null;
+    expect(link).toBeTruthy();
+    expect(link!.textContent?.toLowerCase()).toContain('terms');
+  });
+
+
+  it('sends an optional birthday and omits it when blank', async () => {
+    const registerAndLogin = vi.fn(() => of({ access_token: 't' }));
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [RegisterComponent],
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { registerAndLogin } },
+        { provide: ProfileService, useValue: { getProfile: vi.fn(() => of({})) } },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(RegisterComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.form.setValue({
+      name: 'Ada',
+      username: 'ada_lovelace',
+      email: 'ada@example.com',
+      password: 'secret1',
+      role: 'customer',
+      birthdayMonth: '3',
+      birthdayDay: '14',
+      birthdayYear: '1990',
+    });
+    fixture.componentInstance.onSubmit();
+    expect(registerAndLogin).toHaveBeenCalledWith(
+      'Ada', 'ada_lovelace', 'ada@example.com', 'secret1', 'customer',
+      { month: 3, day: 14, year: 1990 },
+    );
+
+    registerAndLogin.mockClear();
+    fixture.componentInstance.form.patchValue({ birthdayMonth: '', birthdayDay: '', birthdayYear: '' });
+    fixture.componentInstance.onSubmit();
+    expect(registerAndLogin).toHaveBeenCalledWith(
+      'Ada', 'ada_lovelace', 'ada@example.com', 'secret1', 'customer',
+      undefined,
+    );
+  });
 });

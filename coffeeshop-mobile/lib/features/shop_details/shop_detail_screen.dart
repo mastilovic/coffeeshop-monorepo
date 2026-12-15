@@ -16,6 +16,9 @@ import 'tabs/menu_tab.dart';
 import 'tabs/overview_tab.dart';
 import 'tabs/reservations_tab.dart';
 import 'tabs/reviews_tab.dart';
+import 'tabs/stamp_activity_tab.dart';
+import 'tabs/stamp_counter_tab.dart';
+import 'tabs/stamp_program_tab.dart';
 import 'tabs/tables_tab.dart';
 
 class ShopDetailScreen extends ConsumerWidget {
@@ -88,6 +91,9 @@ class _ShopDetailContent extends ConsumerWidget {
         if (permissions.canManageShop(shopId))
           (key: 'employees', label: 'Employees'),
         if (permissions.showLoyaltyTab) (key: 'loyalty', label: 'Loyalty'),
+        (key: 'stamp-program', label: 'Stamp program'),
+        (key: 'stamp-counter', label: 'Stamp counter'),
+        (key: 'stamp-activity', label: 'Stamp activity'),
       ];
     }
 
@@ -208,6 +214,12 @@ class _ShopDetailTabsState extends State<_ShopDetailTabs>
         return EmployeesTab(shopId: shopId);
       case 'loyalty':
         return LoyaltyTab(shopId: shopId, loyaltyPlan: shop.loyaltyPlan);
+      case 'stamp-program':
+        return StampProgramTab(shopId: shopId);
+      case 'stamp-counter':
+        return StampCounterTab(shopId: shopId);
+      case 'stamp-activity':
+        return StampActivityTab(shopId: shopId);
       default:
         return const SizedBox.shrink();
     }

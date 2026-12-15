@@ -57,6 +57,230 @@ func TestOwnerSubscriptionsMigration_UpAndDown(t *testing.T) {
 	assertSeedRowCounts(t, db)
 }
 
+func TestUserBirthdayMigration_UpAndDown(t *testing.T) {
+	ctx := context.Background()
+	connStr := startPostgres(t, ctx)
+	migrationsPath := migrationsDir(t)
+
+	if err := runMigrationsTo(connStr, migrationsPath, 4); err != nil {
+		t.Fatalf("migrate up to v4: %v", err)
+	}
+
+	db := openDB(t, connStr)
+	defer db.Close()
+
+	assertUserBirthdayColumns(t, db)
+
+	if err := runMigrationsTo(connStr, migrationsPath, 3); err != nil {
+		t.Fatalf("migrate down to v3: %v", err)
+	}
+	assertUserBirthdayColumnsDropped(t, db)
+
+	if err := runMigrationsTo(connStr, migrationsPath, 4); err != nil {
+		t.Fatalf("migrate up to v4 again: %v", err)
+	}
+	assertUserBirthdayColumns(t, db)
+}
+
+func assertUserBirthdayColumns(t *testing.T, db *sql.DB) {
+	t.Helper()
+	for _, column := range []string{"birthday_month", "birthday_day", "birthday_year", "birthday_changed_at"} {
+		var exists bool
+		err := db.QueryRow(`
+			SELECT EXISTS (
+				SELECT 1 FROM information_schema.columns
+				WHERE table_schema = 'public' AND table_name = 'users' AND column_name = $1
+			)`, column).Scan(&exists)
+		if err != nil {
+			t.Fatalf("check users.%s: %v", column, err)
+		}
+		if !exists {
+			t.Errorf("expected users.%s after birthday migration", column)
+		}
+	}
+}
+
+func assertUserBirthdayColumnsDropped(t *testing.T, db *sql.DB) {
+	t.Helper()
+	for _, column := range []string{"birthday_month", "birthday_day", "birthday_year", "birthday_changed_at"} {
+		var exists bool
+		err := db.QueryRow(`
+			SELECT EXISTS (
+				SELECT 1 FROM information_schema.columns
+				WHERE table_schema = 'public' AND table_name = 'users' AND column_name = $1
+			)`, column).Scan(&exists)
+		if err != nil {
+			t.Fatalf("check users.%s dropped: %v", column, err)
+		}
+		if exists {
+			t.Errorf("expected users.%s to be dropped after down migration", column)
+		}
+	}
+}
+
+func TestNotificationCenterMigration_UpAndDown(t *testing.T) {
+	ctx := context.Background()
+	connStr := startPostgres(t, ctx)
+	migrationsPath := migrationsDir(t)
+
+	if err := runMigrationsTo(connStr, migrationsPath, 5); err != nil {
+		t.Fatalf("migrate up to v5: %v", err)
+	}
+	db := openDB(t, connStr)
+	defer db.Close()
+	assertTables(t, db, []string{"user_notification", "user_push_device"}, true)
+
+	if err := runMigrationsTo(connStr, migrationsPath, 4); err != nil {
+		t.Fatalf("migrate down to v4: %v", err)
+	}
+	assertTables(t, db, []string{"user_notification", "user_push_device"}, false)
+
+	if err := runMigrationsTo(connStr, migrationsPath, 5); err != nil {
+		t.Fatalf("migrate up to v5 again: %v", err)
+	}
+	assertTables(t, db, []string{"user_notification", "user_push_device"}, true)
+}
+
+func TestRetentionOffersMigration_UpAndDown(t *testing.T) {
+	ctx := context.Background()
+	connStr := startPostgres(t, ctx)
+	migrationsPath := migrationsDir(t)
+
+	if err := runMigrationsTo(connStr, migrationsPath, 6); err != nil {
+		t.Fatalf("migrate up to v6: %v", err)
+	}
+	db := openDB(t, connStr)
+	defer db.Close()
+	assertTables(t, db, []string{"retention_campaign", "retention_offer"}, true)
+
+	var index string
+	if err := db.QueryRow(`SELECT indexname FROM pg_indexes WHERE indexname = 'retention_offer_birthday_uidx'`).Scan(&index); err != nil {
+		t.Fatalf("birthday unique index: %v", err)
+	}
+
+	if err := runMigrationsTo(connStr, migrationsPath, 5); err != nil {
+		t.Fatalf("migrate down to v5: %v", err)
+	}
+	assertTables(t, db, []string{"retention_campaign", "retention_offer"}, false)
+}
+
+func assertTables(t *testing.T, db *sql.DB, tables []string, want bool) {
+	t.Helper()
+	for _, table := range tables {
+		var exists bool
+		err := db.QueryRow(`
+			SELECT EXISTS (
+				SELECT 1 FROM information_schema.tables
+				WHERE table_schema = 'public' AND table_name = $1
+			)`, table).Scan(&exists)
+		if err != nil {
+			t.Fatalf("check table %s: %v", table, err)
+		}
+		if exists != want {
+			t.Errorf("table %s exists=%v, want %v", table, exists, want)
+		}
+	}
+}
+
+func TestStampLoyaltyMigration_UpAndDown(t *testing.T) {
+	ctx := context.Background()
+	connStr := startPostgres(t, ctx)
+	migrationsPath := migrationsDir(t)
+
+	if err := runMigrationsTo(connStr, migrationsPath, 3); err != nil {
+		t.Fatalf("migrate up to v3: %v", err)
+	}
+
+	db := openDB(t, connStr)
+	defer db.Close()
+
+	assertStampTablesExist(t, db)
+	assertStampLoyaltyFeatureSeeded(t, db)
+
+	if err := runMigrationsTo(connStr, migrationsPath, 2); err != nil {
+		t.Fatalf("migrate down to v2: %v", err)
+	}
+	assertStampTablesDropped(t, db)
+	assertStampLoyaltyFeatureRemoved(t, db)
+
+	if err := runMigrationsTo(connStr, migrationsPath, 3); err != nil {
+		t.Fatalf("migrate up to v3 again: %v", err)
+	}
+	assertStampTablesExist(t, db)
+	assertStampLoyaltyFeatureSeeded(t, db)
+}
+
+func assertStampLoyaltyFeatureSeeded(t *testing.T, db *sql.DB) {
+	t.Helper()
+	var count int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM feature_catalog WHERE feature_key = 'stamp_loyalty'`).Scan(&count); err != nil {
+		t.Fatalf("count stamp_loyalty feature: %v", err)
+	}
+	if count != 1 {
+		t.Errorf("expected stamp_loyalty in feature_catalog, got count %d", count)
+	}
+	var growthIncluded, starterIncluded bool
+	if err := db.QueryRow(`SELECT included FROM plan_tier_features WHERE tier = 'GROWTH' AND feature_key = 'stamp_loyalty'`).Scan(&growthIncluded); err != nil {
+		t.Fatalf("growth stamp_loyalty mapping: %v", err)
+	}
+	if err := db.QueryRow(`SELECT included FROM plan_tier_features WHERE tier = 'STARTER' AND feature_key = 'stamp_loyalty'`).Scan(&starterIncluded); err != nil {
+		t.Fatalf("starter stamp_loyalty mapping: %v", err)
+	}
+	if !growthIncluded {
+		t.Error("expected GROWTH to include stamp_loyalty")
+	}
+	if starterIncluded {
+		t.Error("expected STARTER not to include stamp_loyalty")
+	}
+}
+
+func assertStampLoyaltyFeatureRemoved(t *testing.T, db *sql.DB) {
+	t.Helper()
+	var count int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM feature_catalog WHERE feature_key = 'stamp_loyalty'`).Scan(&count); err != nil {
+		t.Fatalf("count stamp_loyalty after down: %v", err)
+	}
+	if count != 0 {
+		t.Errorf("expected stamp_loyalty removed after down, got count %d", count)
+	}
+}
+
+func assertStampTablesExist(t *testing.T, db *sql.DB) {
+	t.Helper()
+	for _, table := range []string{"stamp_program", "stamp_holder", "stamp_card", "stamp_event", "stamp_pass_device"} {
+		var exists bool
+		err := db.QueryRow(`
+			SELECT EXISTS (
+				SELECT 1 FROM information_schema.tables
+				WHERE table_schema = 'public' AND table_name = $1
+			)`, table).Scan(&exists)
+		if err != nil {
+			t.Fatalf("check table %s exists: %v", table, err)
+		}
+		if !exists {
+			t.Errorf("expected table %s to exist after stamp loyalty migration", table)
+		}
+	}
+}
+
+func assertStampTablesDropped(t *testing.T, db *sql.DB) {
+	t.Helper()
+	for _, table := range []string{"stamp_program", "stamp_holder", "stamp_card", "stamp_event", "stamp_pass_device"} {
+		var exists bool
+		err := db.QueryRow(`
+			SELECT EXISTS (
+				SELECT 1 FROM information_schema.tables
+				WHERE table_schema = 'public' AND table_name = $1
+			)`, table).Scan(&exists)
+		if err != nil {
+			t.Fatalf("check table %s dropped: %v", table, err)
+		}
+		if exists {
+			t.Errorf("expected table %s to be dropped after down migration", table)
+		}
+	}
+}
+
 func startPostgres(t *testing.T, ctx context.Context) string {
 	t.Helper()
 

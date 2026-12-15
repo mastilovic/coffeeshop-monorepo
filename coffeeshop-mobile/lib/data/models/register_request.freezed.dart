@@ -26,6 +26,8 @@ mixin _$RegisterRequest {
   String get email => throw _privateConstructorUsedError;
   String get password => throw _privateConstructorUsedError;
   String get role => throw _privateConstructorUsedError;
+  @JsonKey(includeIfNull: false)
+  BirthdayDto? get birthday => throw _privateConstructorUsedError;
 
   /// Serializes this RegisterRequest to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -50,7 +52,10 @@ abstract class $RegisterRequestCopyWith<$Res> {
     String email,
     String password,
     String role,
+    @JsonKey(includeIfNull: false) BirthdayDto? birthday,
   });
+
+  $BirthdayDtoCopyWith<$Res>? get birthday;
 }
 
 /// @nodoc
@@ -73,6 +78,7 @@ class _$RegisterRequestCopyWithImpl<$Res, $Val extends RegisterRequest>
     Object? email = null,
     Object? password = null,
     Object? role = null,
+    Object? birthday = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -96,9 +102,27 @@ class _$RegisterRequestCopyWithImpl<$Res, $Val extends RegisterRequest>
                 ? _value.role
                 : role // ignore: cast_nullable_to_non_nullable
                       as String,
+            birthday: freezed == birthday
+                ? _value.birthday
+                : birthday // ignore: cast_nullable_to_non_nullable
+                      as BirthdayDto?,
           )
           as $Val,
     );
+  }
+
+  /// Create a copy of RegisterRequest
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $BirthdayDtoCopyWith<$Res>? get birthday {
+    if (_value.birthday == null) {
+      return null;
+    }
+
+    return $BirthdayDtoCopyWith<$Res>(_value.birthday!, (value) {
+      return _then(_value.copyWith(birthday: value) as $Val);
+    });
   }
 }
 
@@ -117,7 +141,11 @@ abstract class _$$RegisterRequestImplCopyWith<$Res>
     String email,
     String password,
     String role,
+    @JsonKey(includeIfNull: false) BirthdayDto? birthday,
   });
+
+  @override
+  $BirthdayDtoCopyWith<$Res>? get birthday;
 }
 
 /// @nodoc
@@ -139,6 +167,7 @@ class __$$RegisterRequestImplCopyWithImpl<$Res>
     Object? email = null,
     Object? password = null,
     Object? role = null,
+    Object? birthday = freezed,
   }) {
     return _then(
       _$RegisterRequestImpl(
@@ -162,6 +191,10 @@ class __$$RegisterRequestImplCopyWithImpl<$Res>
             ? _value.role
             : role // ignore: cast_nullable_to_non_nullable
                   as String,
+        birthday: freezed == birthday
+            ? _value.birthday
+            : birthday // ignore: cast_nullable_to_non_nullable
+                  as BirthdayDto?,
       ),
     );
   }
@@ -176,6 +209,7 @@ class _$RegisterRequestImpl implements _RegisterRequest {
     required this.email,
     required this.password,
     required this.role,
+    @JsonKey(includeIfNull: false) this.birthday,
   });
 
   factory _$RegisterRequestImpl.fromJson(Map<String, dynamic> json) =>
@@ -191,10 +225,13 @@ class _$RegisterRequestImpl implements _RegisterRequest {
   final String password;
   @override
   final String role;
+  @override
+  @JsonKey(includeIfNull: false)
+  final BirthdayDto? birthday;
 
   @override
   String toString() {
-    return 'RegisterRequest(name: $name, username: $username, email: $email, password: $password, role: $role)';
+    return 'RegisterRequest(name: $name, username: $username, email: $email, password: $password, role: $role, birthday: $birthday)';
   }
 
   @override
@@ -208,13 +245,15 @@ class _$RegisterRequestImpl implements _RegisterRequest {
             (identical(other.email, email) || other.email == email) &&
             (identical(other.password, password) ||
                 other.password == password) &&
-            (identical(other.role, role) || other.role == role));
+            (identical(other.role, role) || other.role == role) &&
+            (identical(other.birthday, birthday) ||
+                other.birthday == birthday));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode =>
-      Object.hash(runtimeType, name, username, email, password, role);
+      Object.hash(runtimeType, name, username, email, password, role, birthday);
 
   /// Create a copy of RegisterRequest
   /// with the given fields replaced by the non-null parameter values.
@@ -240,6 +279,7 @@ abstract class _RegisterRequest implements RegisterRequest {
     required final String email,
     required final String password,
     required final String role,
+    @JsonKey(includeIfNull: false) final BirthdayDto? birthday,
   }) = _$RegisterRequestImpl;
 
   factory _RegisterRequest.fromJson(Map<String, dynamic> json) =
@@ -255,6 +295,9 @@ abstract class _RegisterRequest implements RegisterRequest {
   String get password;
   @override
   String get role;
+  @override
+  @JsonKey(includeIfNull: false)
+  BirthdayDto? get birthday;
 
   /// Create a copy of RegisterRequest
   /// with the given fields replaced by the non-null parameter values.

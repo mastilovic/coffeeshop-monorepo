@@ -43,6 +43,11 @@ _$DashboardAnalyticsAggregateImpl _$$DashboardAnalyticsAggregateImplFromJson(
   employeeCount: (json['employeeCount'] as num?)?.toInt() ?? 0,
   tableCount: (json['tableCount'] as num?)?.toInt() ?? 0,
   menuCount: (json['menuCount'] as num?)?.toInt() ?? 0,
+  quietPeriods: json['quietPeriods'] == null
+      ? null
+      : QuietPeriodSummary.fromJson(
+          json['quietPeriods'] as Map<String, dynamic>,
+        ),
 );
 
 Map<String, dynamic> _$$DashboardAnalyticsAggregateImplToJson(
@@ -59,6 +64,7 @@ Map<String, dynamic> _$$DashboardAnalyticsAggregateImplToJson(
   'employeeCount': instance.employeeCount,
   'tableCount': instance.tableCount,
   'menuCount': instance.menuCount,
+  'quietPeriods': instance.quietPeriods,
 };
 
 _$DashboardShopAnalyticsImpl _$$DashboardShopAnalyticsImplFromJson(
@@ -78,6 +84,11 @@ _$DashboardShopAnalyticsImpl _$$DashboardShopAnalyticsImplFromJson(
   employeeCount: (json['employeeCount'] as num?)?.toInt() ?? 0,
   tableCount: (json['tableCount'] as num?)?.toInt() ?? 0,
   menuCount: (json['menuCount'] as num?)?.toInt() ?? 0,
+  quietPeriods: json['quietPeriods'] == null
+      ? null
+      : QuietPeriodSummary.fromJson(
+          json['quietPeriods'] as Map<String, dynamic>,
+        ),
 );
 
 Map<String, dynamic> _$$DashboardShopAnalyticsImplToJson(
@@ -96,4 +107,47 @@ Map<String, dynamic> _$$DashboardShopAnalyticsImplToJson(
   'employeeCount': instance.employeeCount,
   'tableCount': instance.tableCount,
   'menuCount': instance.menuCount,
+  'quietPeriods': instance.quietPeriods,
+};
+
+_$QuietSlotImpl _$$QuietSlotImplFromJson(Map<String, dynamic> json) =>
+    _$QuietSlotImpl(
+      weekday: json['weekday'] as String,
+      daypart: json['daypart'] as String,
+      count: (json['count'] as num?)?.toInt() ?? 0,
+    );
+
+Map<String, dynamic> _$$QuietSlotImplToJson(_$QuietSlotImpl instance) =>
+    <String, dynamic>{
+      'weekday': instance.weekday,
+      'daypart': instance.daypart,
+      'count': instance.count,
+    };
+
+_$QuietPeriodSummaryImpl _$$QuietPeriodSummaryImplFromJson(
+  Map<String, dynamic> json,
+) => _$QuietPeriodSummaryImpl(
+  windowDays: (json['windowDays'] as num?)?.toInt() ?? 28,
+  totalEvents: (json['totalEvents'] as num?)?.toInt() ?? 0,
+  insufficientData: json['insufficientData'] as bool? ?? true,
+  slots:
+      (json['slots'] as List<dynamic>?)
+          ?.map((e) => QuietSlot.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+  quietest:
+      (json['quietest'] as List<dynamic>?)
+          ?.map((e) => QuietSlot.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+);
+
+Map<String, dynamic> _$$QuietPeriodSummaryImplToJson(
+  _$QuietPeriodSummaryImpl instance,
+) => <String, dynamic>{
+  'windowDays': instance.windowDays,
+  'totalEvents': instance.totalEvents,
+  'insufficientData': instance.insufficientData,
+  'slots': instance.slots,
+  'quietest': instance.quietest,
 };
