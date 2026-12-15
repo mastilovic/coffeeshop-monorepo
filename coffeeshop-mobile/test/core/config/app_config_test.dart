@@ -17,5 +17,12 @@ void main() {
         'https://app.kafenerija.online/privacy-policy',
       );
     });
+
+    test('termsOfServiceUrl is the canonical hosted terms', () {
+      expect(
+        AppConfig.termsOfServiceUrl,
+        'https://app.kafenerija.online/terms-of-service',
+      );
+    });
   });
 }

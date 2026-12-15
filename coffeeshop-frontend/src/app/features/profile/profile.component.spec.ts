@@ -47,6 +47,13 @@ describe('ProfileComponent privacy link', () => {
     expect(link!.textContent?.toLowerCase()).toContain('privacy');
   });
 
+  it('links to the terms of service', () => {
+    const link = fixture.nativeElement.querySelector('a[href="/terms-of-service"]') as HTMLAnchorElement | null;
+    expect(link).toBeTruthy();
+    expect(link!.textContent?.toLowerCase()).toContain('terms');
+  });
+
+
   it('shows an unset birthday and links a card', () => {
     expect(fixture.nativeElement.querySelector('[data-testid="birthday-display"]').textContent).toContain('Not set');
     fixture.componentInstance.linkForm.setValue({ holderId: 'holder-1', authenticationToken: 'secret' });

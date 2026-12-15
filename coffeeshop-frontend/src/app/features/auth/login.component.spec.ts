@@ -32,4 +32,10 @@ describe('LoginComponent brand', () => {
     expect(link).toBeTruthy();
     expect(link!.textContent?.toLowerCase()).toContain('privacy');
   });
+
+  it('links to the terms of service', () => {
+    const link = fixture.nativeElement.querySelector('a[href="/terms-of-service"]') as HTMLAnchorElement | null;
+    expect(link).toBeTruthy();
+    expect(link!.textContent?.toLowerCase()).toContain('terms');
+  });
 });

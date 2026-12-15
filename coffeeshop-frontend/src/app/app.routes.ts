@@ -20,6 +20,14 @@ export const routes: Routes = [
       import('./features/privacy-policy/privacy-policy.component').then(m => m.PrivacyPolicyComponent),
   },
   {
+    path: 'terms-of-service',
+    loadComponent: () =>
+      import('./features/terms-of-service/terms-of-service.component').then(
+        m => m.TermsOfServiceComponent,
+      ),
+  },
+
+  {
     path: 'enroll/stamp/:shopId',
     loadComponent: () =>
       import('./features/stamp-enroll/stamp-enroll.component').then(m => m.StampEnrollComponent),

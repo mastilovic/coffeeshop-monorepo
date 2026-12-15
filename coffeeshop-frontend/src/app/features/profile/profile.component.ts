@@ -120,6 +120,8 @@ import { ShopSummaryDto } from '../../models/shop.model';
             </section>
             <div>
               <a routerLink="/privacy-policy">Privacy Policy</a>
+              ·
+              <a routerLink="/terms-of-service">Terms of Service</a>
             </div>
           </div>
         </div>
