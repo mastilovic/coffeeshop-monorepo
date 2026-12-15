@@ -45,14 +45,21 @@ func SetupTestDB(t *testing.T) *gorm.DB {
 		&model.StampCard{},
 		&model.StampEvent{},
 		&model.StampPassDevice{},
+		&model.UserNotification{},
+		&model.UserPushDevice{},
+		&model.RetentionCampaign{},
+		&model.RetentionOffer{},
 	)
 
-	db.Exec("CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, name TEXT, username TEXT, email TEXT, password TEXT, user_type TEXT, keycloak_subject TEXT)")
+	db.Exec("CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, name TEXT, username TEXT, email TEXT, password TEXT, user_type TEXT, keycloak_subject TEXT, birthday_month INTEGER, birthday_day INTEGER, birthday_year INTEGER, birthday_changed_at DATETIME)")
 	db.Exec(`CREATE TABLE IF NOT EXISTS user_role (
 		user_id TEXT NOT NULL,
 		role_id TEXT NOT NULL,
 		PRIMARY KEY (user_id, role_id)
 	)`)
+
+	db.Exec(`CREATE UNIQUE INDEX IF NOT EXISTS user_push_device_user_device_idx ON user_push_device (user_id, device_id)`)
+	db.Exec(`CREATE UNIQUE INDEX IF NOT EXISTS retention_offer_birthday_uidx ON retention_offer (user_id, shop_id, birthday_year) WHERE offer_type = 'BIRTHDAY' AND birthday_year IS NOT NULL`)
 
 	return db
 }

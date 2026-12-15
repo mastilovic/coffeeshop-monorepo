@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/api_error.dart';
+import '../../../data/services/retention_api_service.dart';
 import '../../../data/services/stamp_api_service.dart';
 
 class StampCounterTab extends ConsumerStatefulWidget {
@@ -15,6 +16,7 @@ class StampCounterTab extends ConsumerStatefulWidget {
 
 class _StampCounterTabState extends ConsumerState<StampCounterTab> {
   final _serialController = TextEditingController();
+  final _offerController = TextEditingController();
   bool _busy = false;
   String? _message;
   String? _error;
@@ -22,6 +24,7 @@ class _StampCounterTabState extends ConsumerState<StampCounterTab> {
   @override
   void dispose() {
     _serialController.dispose();
+    _offerController.dispose();
     super.dispose();
   }
 
@@ -79,6 +82,29 @@ class _StampCounterTabState extends ConsumerState<StampCounterTab> {
     }
   }
 
+  Future<void> _redeemOffer() async {
+    final offerId = _offerController.text.trim();
+    if (offerId.isEmpty) {
+      setState(() => _error = 'Enter an offer id');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+      _message = null;
+    });
+    try {
+      await ref
+          .read(retentionApiServiceProvider)
+          .redeemOffer(widget.shopId, offerId);
+      if (mounted) setState(() => _message = 'Offer redeemed');
+    } catch (e) {
+      if (mounted) setState(() => _error = formatApiError(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _scanStub() async {
     final result = await showDialog<String>(
       context: context,
@@ -88,7 +114,10 @@ class _StampCounterTabState extends ConsumerState<StampCounterTab> {
           title: const Text('Enter scanned serial'),
           content: TextField(controller: controller, autofocus: true),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
             FilledButton(
               onPressed: () => Navigator.pop(context, controller.text.trim()),
               child: const Text('Use'),
@@ -146,8 +175,24 @@ class _StampCounterTabState extends ConsumerState<StampCounterTab> {
         if (_error != null)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text(_error!, key: const Key('stamp-counter-error'), style: const TextStyle(color: Colors.red)),
+            child: Text(
+              _error!,
+              key: const Key('stamp-counter-error'),
+              style: const TextStyle(color: Colors.red),
+            ),
           ),
+        const SizedBox(height: 24),
+        TextField(
+          key: const Key('offer-id-input'),
+          controller: _offerController,
+          decoration: const InputDecoration(labelText: 'Retention offer id'),
+        ),
+        const SizedBox(height: 8),
+        FilledButton(
+          key: const Key('redeem-offer-btn'),
+          onPressed: _busy ? null : _redeemOffer,
+          child: const Text('Redeem offer'),
+        ),
       ],
     );
   }

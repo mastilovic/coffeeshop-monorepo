@@ -11,11 +11,12 @@ import { ProfileService } from '../../services/profile.service';
 import { SubscriptionService } from '../../services/subscription.service';
 import { DialogHostComponent } from '../dialog-host/dialog-host.component';
 import { MobileNavComponent } from '../mobile-nav/mobile-nav.component';
+import { NotificationBellComponent } from '../notification-bell/notification-bell.component';
 
 @Component({
   selector: 'app-layout',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, DialogHostComponent, MobileNavComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, DialogHostComponent, MobileNavComponent, NotificationBellComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -58,6 +59,7 @@ import { MobileNavComponent } from '../mobile-nav/mobile-nav.component';
       <div class="main-wrapper">
         <header class="topbar">
           <div class="topbar-right">
+            <app-notification-bell />
             <div class="profile-menu" (click)="profileOpen.set(!profileOpen())">
               <span class="profile-username">{{ profileService.currentUser()?.username ?? 'User' }}</span>
               <span class="profile-caret">&#9662;</span>

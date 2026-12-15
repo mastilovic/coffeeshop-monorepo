@@ -16,6 +16,7 @@ enum SubscriptionFeature {
   reviewModerate('review_moderate'),
   dashboardNotifications('dashboard_notifications'),
   analytics('analytics'),
+  stampLoyalty('stamp_loyalty'),
   unlimitedTables('unlimited_tables'),
   unlimitedMenus('unlimited_menus');
 

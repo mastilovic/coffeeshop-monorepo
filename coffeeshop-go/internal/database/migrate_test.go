@@ -57,6 +57,131 @@ func TestOwnerSubscriptionsMigration_UpAndDown(t *testing.T) {
 	assertSeedRowCounts(t, db)
 }
 
+func TestUserBirthdayMigration_UpAndDown(t *testing.T) {
+	ctx := context.Background()
+	connStr := startPostgres(t, ctx)
+	migrationsPath := migrationsDir(t)
+
+	if err := runMigrationsTo(connStr, migrationsPath, 4); err != nil {
+		t.Fatalf("migrate up to v4: %v", err)
+	}
+
+	db := openDB(t, connStr)
+	defer db.Close()
+
+	assertUserBirthdayColumns(t, db)
+
+	if err := runMigrationsTo(connStr, migrationsPath, 3); err != nil {
+		t.Fatalf("migrate down to v3: %v", err)
+	}
+	assertUserBirthdayColumnsDropped(t, db)
+
+	if err := runMigrationsTo(connStr, migrationsPath, 4); err != nil {
+		t.Fatalf("migrate up to v4 again: %v", err)
+	}
+	assertUserBirthdayColumns(t, db)
+}
+
+func assertUserBirthdayColumns(t *testing.T, db *sql.DB) {
+	t.Helper()
+	for _, column := range []string{"birthday_month", "birthday_day", "birthday_year", "birthday_changed_at"} {
+		var exists bool
+		err := db.QueryRow(`
+			SELECT EXISTS (
+				SELECT 1 FROM information_schema.columns
+				WHERE table_schema = 'public' AND table_name = 'users' AND column_name = $1
+			)`, column).Scan(&exists)
+		if err != nil {
+			t.Fatalf("check users.%s: %v", column, err)
+		}
+		if !exists {
+			t.Errorf("expected users.%s after birthday migration", column)
+		}
+	}
+}
+
+func assertUserBirthdayColumnsDropped(t *testing.T, db *sql.DB) {
+	t.Helper()
+	for _, column := range []string{"birthday_month", "birthday_day", "birthday_year", "birthday_changed_at"} {
+		var exists bool
+		err := db.QueryRow(`
+			SELECT EXISTS (
+				SELECT 1 FROM information_schema.columns
+				WHERE table_schema = 'public' AND table_name = 'users' AND column_name = $1
+			)`, column).Scan(&exists)
+		if err != nil {
+			t.Fatalf("check users.%s dropped: %v", column, err)
+		}
+		if exists {
+			t.Errorf("expected users.%s to be dropped after down migration", column)
+		}
+	}
+}
+
+func TestNotificationCenterMigration_UpAndDown(t *testing.T) {
+	ctx := context.Background()
+	connStr := startPostgres(t, ctx)
+	migrationsPath := migrationsDir(t)
+
+	if err := runMigrationsTo(connStr, migrationsPath, 5); err != nil {
+		t.Fatalf("migrate up to v5: %v", err)
+	}
+	db := openDB(t, connStr)
+	defer db.Close()
+	assertTables(t, db, []string{"user_notification", "user_push_device"}, true)
+
+	if err := runMigrationsTo(connStr, migrationsPath, 4); err != nil {
+		t.Fatalf("migrate down to v4: %v", err)
+	}
+	assertTables(t, db, []string{"user_notification", "user_push_device"}, false)
+
+	if err := runMigrationsTo(connStr, migrationsPath, 5); err != nil {
+		t.Fatalf("migrate up to v5 again: %v", err)
+	}
+	assertTables(t, db, []string{"user_notification", "user_push_device"}, true)
+}
+
+func TestRetentionOffersMigration_UpAndDown(t *testing.T) {
+	ctx := context.Background()
+	connStr := startPostgres(t, ctx)
+	migrationsPath := migrationsDir(t)
+
+	if err := runMigrationsTo(connStr, migrationsPath, 6); err != nil {
+		t.Fatalf("migrate up to v6: %v", err)
+	}
+	db := openDB(t, connStr)
+	defer db.Close()
+	assertTables(t, db, []string{"retention_campaign", "retention_offer"}, true)
+
+	var index string
+	if err := db.QueryRow(`SELECT indexname FROM pg_indexes WHERE indexname = 'retention_offer_birthday_uidx'`).Scan(&index); err != nil {
+		t.Fatalf("birthday unique index: %v", err)
+	}
+
+	if err := runMigrationsTo(connStr, migrationsPath, 5); err != nil {
+		t.Fatalf("migrate down to v5: %v", err)
+	}
+	assertTables(t, db, []string{"retention_campaign", "retention_offer"}, false)
+}
+
+func assertTables(t *testing.T, db *sql.DB, tables []string, want bool) {
+	t.Helper()
+	for _, table := range tables {
+		var exists bool
+		err := db.QueryRow(`
+			SELECT EXISTS (
+				SELECT 1 FROM information_schema.tables
+				WHERE table_schema = 'public' AND table_name = $1
+			)`, table).Scan(&exists)
+		if err != nil {
+			t.Fatalf("check table %s: %v", table, err)
+		}
+		if exists != want {
+			t.Errorf("table %s exists=%v, want %v", table, exists, want)
+		}
+	}
+}
+
 func TestStampLoyaltyMigration_UpAndDown(t *testing.T) {
 	ctx := context.Background()
 	connStr := startPostgres(t, ctx)

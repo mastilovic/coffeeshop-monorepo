@@ -10,9 +10,12 @@ import '../../core/utils/reservation_event_utils.dart';
 import '../../data/models/dashboard_activity_response.dart';
 import '../../shared/widgets/error_view.dart';
 import '../../shared/widgets/loading_indicator.dart';
+import '../notifications/notification_inbox.dart';
+import '../notifications/push_registration.dart';
 import 'dashboard_provider.dart';
 import 'widgets/activity_feed.dart';
 import 'widgets/analytics_section.dart';
+import 'widgets/campaign_compose.dart';
 import 'widgets/personal_summary_card.dart';
 import 'widgets/stats_bar.dart';
 import 'widgets/top_shops_carousel.dart';
@@ -45,13 +48,43 @@ class DashboardScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(isShopOwner ? 'Dashboard' : 'Home'),
+        actions: [
+          IconButton(
+            key: const Key('notification-bell'),
+            tooltip: 'Notifications',
+            onPressed: () {
+              final routerContext = context;
+              showModalBottomSheet<void>(
+                context: context,
+                builder: (sheetContext) => Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: NotificationInbox(
+                    onOpen: (link) {
+                      Navigator.of(sheetContext).pop();
+                      GoRouter.of(routerContext).push(link);
+                    },
+                  ),
+                ),
+              );
+            },
+            icon: const Icon(Icons.notifications_outlined),
+          ),
+        ],
       ),
-      body: switch (auth.status) {
-        AuthStatus.unknown ||
-        AuthStatus.unauthenticated =>
-          const LoadingIndicator(message: 'Loading dashboard...'),
-        AuthStatus.authenticated => _DashboardBody(formatError: _formatError),
-      },
+      body: Column(
+        children: [
+          const PushRegistration(),
+          Expanded(
+            child: switch (auth.status) {
+              AuthStatus.unknown || AuthStatus.unauthenticated =>
+                const LoadingIndicator(message: 'Loading dashboard...'),
+              AuthStatus.authenticated => _DashboardBody(
+                formatError: _formatError,
+              ),
+            },
+          ),
+        ],
+      ),
     );
   }
 }
@@ -94,6 +127,7 @@ class _DashboardBody extends ConsumerWidget {
               else
                 const _CustomerQuickActions(),
               const AnalyticsSection(),
+              if (isShopOwner) const CampaignCompose(),
               if (data.notifications.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 _NotificationsBanner(
@@ -252,9 +286,9 @@ class _NotificationsBanner extends StatelessWidget {
                 Text(
                   'Notifications',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onPrimaryContainer,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    color: Theme.of(context).colorScheme.onPrimaryContainer,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -272,20 +306,19 @@ class _NotificationsBanner extends StatelessWidget {
                         Icon(
                           _iconForType(n.type),
                           size: 16,
-                          color:
-                              Theme.of(context).colorScheme.onPrimaryContainer,
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onPrimaryContainer,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             n.message,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
+                            style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onPrimaryContainer,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onPrimaryContainer,
                                 ),
                           ),
                         ),
@@ -301,13 +334,11 @@ class _NotificationsBanner extends StatelessWidget {
                             ),
                             child: Text(
                               n.count.toString(),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelSmall
+                              style: Theme.of(context).textTheme.labelSmall
                                   ?.copyWith(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onPrimary,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onPrimary,
                                   ),
                             ),
                           ),

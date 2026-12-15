@@ -247,3 +247,66 @@ type StampPassDevice struct {
 }
 
 func (StampPassDevice) TableName() string { return "stamp_pass_device" }
+
+type UserNotification struct {
+	ID        string     `gorm:"column:id;primaryKey" json:"id"`
+	UserID    string     `gorm:"column:user_id;not null;index" json:"userId"`
+	Type      string     `gorm:"column:notification_type;not null" json:"type"`
+	Title     string     `gorm:"column:title;not null" json:"title"`
+	Body      string     `gorm:"column:body;not null" json:"body"`
+	DeepLink  string     `gorm:"column:deep_link" json:"deepLink"`
+	ReadAt    *time.Time `gorm:"column:read_at" json:"readAt,omitempty"`
+	CreatedAt time.Time  `gorm:"column:created_at;autoCreateTime" json:"createdAt"`
+}
+
+func (UserNotification) TableName() string { return "user_notification" }
+
+type UserPushDevice struct {
+	ID        string    `gorm:"column:id;primaryKey" json:"id"`
+	UserID    string    `gorm:"column:user_id;not null;index" json:"userId"`
+	DeviceID  string    `gorm:"column:device_id;not null" json:"deviceId"`
+	Token     string    `gorm:"column:token;not null" json:"-"`
+	Platform  string    `gorm:"column:platform;not null" json:"platform"`
+	CreatedAt time.Time `gorm:"column:created_at;autoCreateTime" json:"createdAt"`
+	UpdatedAt time.Time `gorm:"column:updated_at;autoUpdateTime" json:"updatedAt"`
+}
+
+func (UserPushDevice) TableName() string { return "user_push_device" }
+
+const (
+	RetentionOfferBirthday = "BIRTHDAY"
+	RetentionOfferCampaign = "CAMPAIGN"
+	RetentionOfferOpen     = "OPEN"
+	RetentionOfferRedeemed = "REDEEMED"
+	RetentionOfferExpired  = "EXPIRED"
+)
+
+type RetentionCampaign struct {
+	ID        string     `gorm:"column:id;primaryKey" json:"id"`
+	ShopID    string     `gorm:"column:shop_id;not null;index" json:"shopId"`
+	Message   string     `gorm:"column:message;not null" json:"message"`
+	PerkTitle string     `gorm:"column:perk_title" json:"perkTitle,omitempty"`
+	ExpiresAt *time.Time `gorm:"column:expires_at" json:"expiresAt,omitempty"`
+	CreatedBy *string    `gorm:"column:created_by" json:"createdBy,omitempty"`
+	CreatedAt time.Time  `gorm:"column:created_at;autoCreateTime" json:"createdAt"`
+}
+
+func (RetentionCampaign) TableName() string { return "retention_campaign" }
+
+type RetentionOffer struct {
+	ID           string     `gorm:"column:id;primaryKey" json:"id"`
+	ShopID       string     `gorm:"column:shop_id;not null;index" json:"shopId"`
+	UserID       string     `gorm:"column:user_id;not null;index" json:"userId"`
+	OfferType    string     `gorm:"column:offer_type;not null" json:"offerType"`
+	Status       string     `gorm:"column:status;not null" json:"status"`
+	CampaignID   *string    `gorm:"column:campaign_id" json:"campaignId,omitempty"`
+	Title        string     `gorm:"column:title;not null" json:"title"`
+	Body         string     `gorm:"column:body;not null" json:"body"`
+	ExpiresAt    *time.Time `gorm:"column:expires_at" json:"expiresAt,omitempty"`
+	BirthdayYear *int       `gorm:"column:birthday_year" json:"birthdayYear,omitempty"`
+	RedeemedAt   *time.Time `gorm:"column:redeemed_at" json:"redeemedAt,omitempty"`
+	RedeemedBy   *string    `gorm:"column:redeemed_by" json:"redeemedBy,omitempty"`
+	CreatedAt    time.Time  `gorm:"column:created_at;autoCreateTime" json:"createdAt"`
+}
+
+func (RetentionOffer) TableName() string { return "retention_offer" }

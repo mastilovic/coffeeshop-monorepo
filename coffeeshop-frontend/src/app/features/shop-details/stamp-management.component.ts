@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { StampEventDto, StampService } from '../../services/stamp.service';
+import { RetentionService } from '../../services/retention.service';
 
 @Component({
   selector: 'app-stamp-management',
@@ -64,6 +65,24 @@ import { StampEventDto, StampService } from '../../services/stamp.service';
         }
       </section>
 
+      <section class="counter" data-testid="retention-redeem">
+        <h4>Retention offer</h4>
+        <input
+          class="form-input"
+          data-testid="offer-id-input"
+          placeholder="Offer id"
+          [value]="offerId()"
+          (input)="offerId.set($any($event.target).value)"
+        />
+        <button type="button" class="btn btn-primary" data-testid="redeem-offer-btn" (click)="redeemOffer()">Redeem offer</button>
+        @if (offerMessage()) {
+          <p data-testid="offer-message">{{ offerMessage() }}</p>
+        }
+        @if (offerError()) {
+          <p class="form-error" data-testid="offer-error">{{ offerError() }}</p>
+        }
+      </section>
+
       <section class="activity">
         <h4>Recent activity</h4>
         <ul data-testid="activity-list">
@@ -89,6 +108,7 @@ import { StampEventDto, StampService } from '../../services/stamp.service';
 export class StampManagementComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly stampService = inject(StampService);
+  private readonly retentionService = inject(RetentionService);
 
   readonly shopId = input.required<string>();
   readonly saving = signal(false);
@@ -99,6 +119,9 @@ export class StampManagementComponent implements OnInit {
   readonly counterError = signal<string | null>(null);
   readonly activity = signal<StampEventDto[]>([]);
   readonly enrollUrl = signal('');
+  readonly offerId = signal('');
+  readonly offerMessage = signal<string | null>(null);
+  readonly offerError = signal<string | null>(null);
 
   readonly form = this.fb.nonNullable.group({
     stampsRequired: [8, [Validators.required, Validators.min(2)]],
@@ -164,6 +187,15 @@ export class StampManagementComponent implements OnInit {
       error: (err) => {
         this.counterError.set(err?.error?.message || 'Redeem failed');
       },
+    });
+  }
+
+  redeemOffer(): void {
+    this.offerError.set(null);
+    this.offerMessage.set(null);
+    this.retentionService.redeemOffer(this.shopId(), this.offerId()).subscribe({
+      next: () => this.offerMessage.set('Offer redeemed'),
+      error: (err) => this.offerError.set(err?.error?.message || 'Offer redeem failed'),
     });
   }
 

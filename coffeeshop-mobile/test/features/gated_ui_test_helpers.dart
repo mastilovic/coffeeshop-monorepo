@@ -39,6 +39,7 @@ UserPermissions proOwnerPermissions() => const UserPermissions(
         'review_moderate': true,
         'dashboard_notifications': true,
         'analytics': true,
+        'stamp_loyalty': true,
         'unlimited_tables': true,
         'unlimited_menus': true,
       },

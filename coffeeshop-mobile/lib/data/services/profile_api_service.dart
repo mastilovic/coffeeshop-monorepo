@@ -11,7 +11,13 @@ class ProfileApiService {
   final DioClient _dioClient;
 
   Future<Map<String, dynamic>> getProfile() async {
-    final response = await _dioClient.get<Map<String, dynamic>>('/api/v2/profile');
+    final response = await _dioClient.get<Map<String, dynamic>>(
+      '/api/v2/profile',
+    );
     return response.data!;
+  }
+
+  Future<void> updateProfile(Map<String, dynamic> data) async {
+    await _dioClient.patch<Map<String, dynamic>>('/api/v2/profile', data: data);
   }
 }

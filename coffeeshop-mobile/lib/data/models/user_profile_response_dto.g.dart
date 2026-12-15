@@ -65,6 +65,10 @@ _$UserProfileResponseDtoImpl _$$UserProfileResponseDtoImplFromJson(
   limits: json['limits'] == null
       ? const {}
       : _limitsFromJson(json['limits'] as Map<String, dynamic>?),
+  birthday: json['birthday'] == null
+      ? null
+      : BirthdayDto.fromJson(json['birthday'] as Map<String, dynamic>),
+  birthdayEditable: json['birthdayEditable'] as bool? ?? true,
 );
 
 Map<String, dynamic> _$$UserProfileResponseDtoImplToJson(
@@ -79,4 +83,6 @@ Map<String, dynamic> _$$UserProfileResponseDtoImplToJson(
   'subscription': instance.subscription,
   'entitlements': instance.entitlements,
   'limits': _limitsToJson(instance.limits),
+  'birthday': instance.birthday,
+  'birthdayEditable': instance.birthdayEditable,
 };

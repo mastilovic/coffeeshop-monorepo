@@ -83,9 +83,24 @@ export interface DashboardShopAnalytics {
   employeeCount: number;
   tableCount: number;
   menuCount: number;
+  quietPeriods?: QuietPeriodSummary;
+}
+
+export interface QuietSlot {
+  weekday: string;
+  daypart: string;
+  count: number;
+}
+
+export interface QuietPeriodSummary {
+  windowDays: number;
+  totalEvents: number;
+  insufficientData: boolean;
+  slots: QuietSlot[];
+  quietest: QuietSlot[];
 }
 
 export interface DashboardAnalyticsResponse {
-  aggregate: DashboardAnalyticsAggregate;
+  aggregate: DashboardAnalyticsAggregate & { quietPeriods?: QuietPeriodSummary };
   shops: DashboardShopAnalytics[];
 }

@@ -54,6 +54,23 @@ void main() {
       expect(json.containsKey('user_type'), isFalse);
     });
 
+    test('fromJson parses an optional birthday', () {
+      final json = Map<String, dynamic>.from(goProfileJson)
+        ..['birthday'] = {'month': 5, 'day': 1, 'year': 1990}
+        ..['birthdayEditable'] = false;
+      final dto = UserProfileResponseDto.fromJson(json);
+      expect(dto.birthday?.month, 5);
+      expect(dto.birthday?.day, 1);
+      expect(dto.birthday?.year, 1990);
+      expect(dto.birthdayEditable, isFalse);
+    });
+
+    test('birthday defaults to editable when omitted', () {
+      final dto = UserProfileResponseDto.fromJson(goProfileJson);
+      expect(dto.birthday, isNull);
+      expect(dto.birthdayEditable, isTrue);
+    });
+
     test('fromJson parses subscription entitlements and limits', () {
       final json = Map<String, dynamic>.from(goProfileJson)
         ..['userType'] = 'SHOP_OWNER'

@@ -12,6 +12,7 @@ import (
 	"github.com/mastilovic/coffeeshop-go/internal/apperror"
 	"github.com/mastilovic/coffeeshop-go/internal/auth"
 	"github.com/mastilovic/coffeeshop-go/internal/model"
+	"github.com/mastilovic/coffeeshop-go/internal/retention"
 	"github.com/mastilovic/coffeeshop-go/internal/subscription"
 	"gorm.io/gorm"
 )
@@ -122,33 +123,35 @@ func (h *DashboardHandler) GetActivity(w http.ResponseWriter, r *http.Request) {
 }
 
 type dashboardAnalyticsAggregate struct {
-	ShopCount                      int      `json:"shopCount"`
-	ReservationCount               int      `json:"reservationCount"`
-	PendingReservationRequestCount int      `json:"pendingReservationRequestCount"`
-	EventCount                     int      `json:"eventCount"`
-	ReviewCount                    int      `json:"reviewCount"`
-	AverageRating                  *float64 `json:"averageRating"`
-	CommunityPostCount             int      `json:"communityPostCount"`
-	MemberCount                    int      `json:"memberCount"`
-	EmployeeCount                  int      `json:"employeeCount"`
-	TableCount                     int      `json:"tableCount"`
-	MenuCount                      int      `json:"menuCount"`
+	ShopCount                      int                    `json:"shopCount"`
+	ReservationCount               int                    `json:"reservationCount"`
+	PendingReservationRequestCount int                    `json:"pendingReservationRequestCount"`
+	EventCount                     int                    `json:"eventCount"`
+	ReviewCount                    int                    `json:"reviewCount"`
+	AverageRating                  *float64               `json:"averageRating"`
+	CommunityPostCount             int                    `json:"communityPostCount"`
+	MemberCount                    int                    `json:"memberCount"`
+	EmployeeCount                  int                    `json:"employeeCount"`
+	TableCount                     int                    `json:"tableCount"`
+	MenuCount                      int                    `json:"menuCount"`
+	QuietPeriods                   retention.QuietSummary `json:"quietPeriods"`
 }
 
 type dashboardShopAnalytics struct {
-	ShopID                         string   `json:"shopId"`
-	ShopName                       string   `json:"shopName"`
-	City                           string   `json:"city"`
-	ReservationCount               int      `json:"reservationCount"`
-	PendingReservationRequestCount int      `json:"pendingReservationRequestCount"`
-	EventCount                     int      `json:"eventCount"`
-	ReviewCount                    int      `json:"reviewCount"`
-	AverageRating                  *float64 `json:"averageRating"`
-	CommunityPostCount             int      `json:"communityPostCount"`
-	MemberCount                    int      `json:"memberCount"`
-	EmployeeCount                  int      `json:"employeeCount"`
-	TableCount                     int      `json:"tableCount"`
-	MenuCount                      int      `json:"menuCount"`
+	ShopID                         string                 `json:"shopId"`
+	ShopName                       string                 `json:"shopName"`
+	City                           string                 `json:"city"`
+	ReservationCount               int                    `json:"reservationCount"`
+	PendingReservationRequestCount int                    `json:"pendingReservationRequestCount"`
+	EventCount                     int                    `json:"eventCount"`
+	ReviewCount                    int                    `json:"reviewCount"`
+	AverageRating                  *float64               `json:"averageRating"`
+	CommunityPostCount             int                    `json:"communityPostCount"`
+	MemberCount                    int                    `json:"memberCount"`
+	EmployeeCount                  int                    `json:"employeeCount"`
+	TableCount                     int                    `json:"tableCount"`
+	MenuCount                      int                    `json:"menuCount"`
+	QuietPeriods                   retention.QuietSummary `json:"quietPeriods"`
 }
 
 type dashboardAnalyticsResponse struct {
@@ -157,8 +160,9 @@ type dashboardAnalyticsResponse struct {
 }
 
 func emptyDashboardAnalyticsResponse() dashboardAnalyticsResponse {
+	empty := retention.EmptyQuietSummary()
 	return dashboardAnalyticsResponse{
-		Aggregate: dashboardAnalyticsAggregate{},
+		Aggregate: dashboardAnalyticsAggregate{QuietPeriods: empty},
 		Shops:     []dashboardShopAnalytics{},
 	}
 }
@@ -276,12 +280,18 @@ func (h *DashboardHandler) buildAnalyticsResponse(ctx context.Context, shopIDs [
 	}
 
 	shopNames := h.loadShopDetails(ctx, shopIDs)
+	quietByShop := h.quietPeriodsByShop(ctx, shopIDs)
 	shops := make([]dashboardShopAnalytics, 0, len(shopIDs))
 	agg := dashboardAnalyticsAggregate{ShopCount: len(shopIDs)}
+	quietParts := make([]retention.QuietSummary, 0, len(shopIDs))
 
 	for _, shopID := range shopIDs {
 		metrics := h.computeShopAnalytics(ctx, shopID)
 		details := shopNames[shopID]
+		quiet := quietByShop[shopID]
+		if quiet.WindowDays == 0 {
+			quiet = retention.EmptyQuietSummary()
+		}
 		shop := dashboardShopAnalytics{
 			ShopID:                         shopID,
 			ShopName:                       details.Name,
@@ -296,8 +306,10 @@ func (h *DashboardHandler) buildAnalyticsResponse(ctx context.Context, shopIDs [
 			EmployeeCount:                  metrics.EmployeeCount,
 			TableCount:                     metrics.TableCount,
 			MenuCount:                      metrics.MenuCount,
+			QuietPeriods:                   quiet,
 		}
 		shops = append(shops, shop)
+		quietParts = append(quietParts, quiet)
 
 		agg.ReservationCount += metrics.ReservationCount
 		agg.PendingReservationRequestCount += metrics.PendingReservationRequestCount
@@ -315,11 +327,38 @@ func (h *DashboardHandler) buildAnalyticsResponse(ctx context.Context, shopIDs [
 	})
 
 	agg.AverageRating = h.computeAverageRating(ctx, shopIDs)
+	agg.QuietPeriods = retention.MergeQuietSummaries(quietParts)
 
 	return dashboardAnalyticsResponse{
 		Aggregate: agg,
 		Shops:     shops,
 	}
+}
+
+func (h *DashboardHandler) quietPeriodsByShop(ctx context.Context, shopIDs []string) map[string]retention.QuietSummary {
+	out := make(map[string]retention.QuietSummary, len(shopIDs))
+	for _, shopID := range shopIDs {
+		out[shopID] = retention.EmptyQuietSummary()
+	}
+	if len(shopIDs) == 0 {
+		return out
+	}
+	since := time.Now().AddDate(0, 0, -retention.QuietWindowDays)
+	var events []model.StampEvent
+	if err := h.db.WithContext(ctx).
+		Where("shop_id IN ? AND created_at >= ? AND event_type IN ?", shopIDs, since, []string{"STAMP", "REDEEM"}).
+		Find(&events).Error; err != nil {
+		return out
+	}
+	byShop := map[string][]time.Time{}
+	for _, event := range events {
+		byShop[event.ShopID] = append(byShop[event.ShopID], event.CreatedAt)
+	}
+	now := time.Now()
+	for shopID, instants := range byShop {
+		out[shopID] = retention.SummarizeQuietPeriods(instants, now)
+	}
+	return out
 }
 
 type shopDetail struct {

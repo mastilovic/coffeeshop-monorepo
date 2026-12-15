@@ -88,6 +88,18 @@ const ROLE_SELECT_OPTIONS: FormSelectOption[] = [
             />
           </div>
 
+          <div class="form-group">
+            <label for="birthday-month">Birthday (optional)</label>
+            <p class="text-muted" style="font-size:0.75rem;margin:0.25rem 0 0.5rem">
+              Month and day. Year is optional.
+            </p>
+            <div class="form-row">
+              <input id="birthday-month" data-testid="birthday-month" type="number" class="form-input" formControlName="birthdayMonth" placeholder="Month" min="1" max="12" />
+              <input id="birthday-day" data-testid="birthday-day" type="number" class="form-input" formControlName="birthdayDay" placeholder="Day" min="1" max="31" />
+              <input id="birthday-year" data-testid="birthday-year" type="number" class="form-input" formControlName="birthdayYear" placeholder="Year" />
+            </div>
+          </div>
+
           <div class="form-actions">
             <button type="submit" class="btn btn-primary btn-block" [disabled]="form.invalid || loading()">
               {{ loading() ? 'Creating account...' : 'Create Account' }}
@@ -122,6 +134,9 @@ export class RegisterComponent {
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6)]],
     role: ['customer' as 'customer' | 'shop_owner'],
+    birthdayMonth: [''],
+    birthdayDay: [''],
+    birthdayYear: [''],
   });
 
   onSubmit(): void {
@@ -133,8 +148,15 @@ export class RegisterComponent {
     this.loading.set(true);
     this.errorMessage.set('');
 
-    const { name, username, email, password, role } = this.form.getRawValue();
-    this.authService.registerAndLogin(name, username, email, password, role).subscribe({
+    const { name, username, email, password, role, birthdayMonth, birthdayDay, birthdayYear } = this.form.getRawValue();
+    const birthday = birthdayMonth && birthdayDay
+      ? {
+          month: Number(birthdayMonth),
+          day: Number(birthdayDay),
+          ...(birthdayYear ? { year: Number(birthdayYear) } : {}),
+        }
+      : undefined;
+    this.authService.registerAndLogin(name, username, email, password, role, birthday).subscribe({
       next: () => {
         this.loading.set(false);
         this.profileService.getProfile().subscribe();
