@@ -13,6 +13,7 @@ class RegisterRequest with _$RegisterRequest {
     required String email,
     required String password,
     required String role,
+    // ignore: invalid_annotation_target
     @JsonKey(includeIfNull: false) BirthdayDto? birthday,
   }) = _RegisterRequest;
 
