@@ -15,6 +15,7 @@ void main() {
       'review_moderate': false,
       'dashboard_notifications': false,
       'analytics': false,
+      'stamp_loyalty': false,
       'unlimited_tables': false,
       'unlimited_menus': false,
     };
@@ -29,6 +30,7 @@ void main() {
       'review_moderate': true,
       'dashboard_notifications': true,
       'analytics': false,
+      'stamp_loyalty': true,
       'unlimited_tables': true,
       'unlimited_menus': true,
     };
@@ -43,6 +45,7 @@ void main() {
       'review_moderate': true,
       'dashboard_notifications': true,
       'analytics': true,
+      'stamp_loyalty': true,
       'unlimited_tables': true,
       'unlimited_menus': true,
     };
@@ -57,6 +60,7 @@ void main() {
       'review_moderate': false,
       'dashboard_notifications': false,
       'analytics': true,
+      'stamp_loyalty': false,
       'unlimited_tables': false,
       'unlimited_menus': false,
     };
